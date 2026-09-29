@@ -1,8 +1,11 @@
 ---
 import MainLayout from "@layouts/main-layout.astro";
+import ReadmePreview from "@components/cells/ReadmePreview";
 import {
   fetchLatestDeploymentStatus,
+  fetchReadmeHtml,
   fetchRepositories,
+  hasGitHubToken,
 } from "../../../services/githubService";
 import type { GitHubRepository } from "@typings/github";
 
@@ -14,18 +17,31 @@ export async function getStaticPaths() {
     return [];
   }
 
+  // Pre-render READMEs at build time when a token is available, to avoid
+  // burning the (small) unauthenticated rate limit. Without a token the
+  // ReadmePreview island lazily fetches client-side instead.
+  const readmes = new Map<string, string | null>();
+  if (hasGitHubToken()) {
+    await Promise.all(
+      repos.map(async (repo: GitHubRepository) => {
+        const html = await fetchReadmeHtml("Cesar-Plyed", repo.name);
+        readmes.set(repo.name, html instanceof Error ? null : html);
+      }),
+    );
+  }
+
   const langs = ["en-GB", "es-MX"];
 
   return langs.flatMap((lang) =>
     repos.map((repo: GitHubRepository) => ({
       params: { lang, repo: repo.name },
-      props: { repo },
+      props: { repo, readmeHtml: readmes.get(repo.name) ?? null },
     })),
   );
 }
 
 const { lang, repo } = Astro.params;
-const { repo: repoData } = Astro.props;
+const { repo: repoData, readmeHtml = null } = Astro.props;
 const i18n =
   lang === "es-MX"
     ? (await import("../../../locales/es-MX.json")).default
@@ -35,11 +51,22 @@ const deploymentUrl =
   deployment && !(deployment instanceof Error)
     ? deployment.environment_url || deployment.target_url
     : null;
+
+const updatedLabel = repoData.updated_at
+  ? new Date(repoData.updated_at).toLocaleDateString(
+      lang === "es-MX" ? "es-MX" : "en-GB",
+      { day: "numeric", month: "short", year: "numeric" },
+    )
+  : null;
 ---
 
-<MainLayout title={repo}>
+<MainLayout
+  title={repo}
+  lang={lang}
+  description={repoData.description || `${repo} — GitHub repository by Cesar-Plyed`}
+>
   <main
-    class="min-h-screen bg-(--color-neutral-50) px-4 py-10 text-(--color-neutral-900) dark:bg-(--color-dark-bg) dark:text-(--color-neutral-100) sm:px-6 lg:px-8"
+    class="min-h-screen bg-(--color-bg) px-4 py-10 text-(--color-text-primary) dark:bg-(--color-dark-bg) dark:text-(--color-dark-text-primary) sm:px-6 lg:px-8"
   >
     <div class="mx-auto max-w-5xl">
       <a
@@ -50,10 +77,10 @@ const deploymentUrl =
       </a>
 
       <section
-        class="overflow-hidden rounded-2xl border border-(--color-neutral-200) bg-white shadow-xl dark:border-(--color-neutral-800) dark:bg-(--color-dark-surface)"
+        class="overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-bg-elevated) shadow-xl dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)"
       >
         <div
-          class="border-b border-(--color-neutral-200) bg-neutral-100/60 px-6 py-8 dark:border-(--color-neutral-800) dark:bg-dark-surface-elevated/60 sm:px-10"
+          class="border-b border-(--color-border) bg-(--color-bg-muted) px-6 py-8 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated)/60 sm:px-10"
         >
           <div
             class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between"
@@ -87,37 +114,79 @@ const deploymentUrl =
           <div class="space-y-8">
             <div>
               <h2
-                class="mb-3 text-sm font-bold uppercase tracking-wider text-(--color-neutral-500)"
+                class="mb-3 text-sm font-bold uppercase tracking-wider text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
               >
                 {i18n["repo.description"]}
               </h2>
               <p
-                class=" text-lg text-(--color-neutral-600) dark:text-(--color-neutral-300)"
+                class=" text-lg text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)"
               >
                 {repoData.description || i18n["repo.noDescription"]}
               </p>
             </div>
 
+            {
+              repoData.topics && repoData.topics.length > 0 && (
+                <div>
+                  <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                    {i18n["repo.topics"]}
+                  </h2>
+                  <div class="flex flex-wrap gap-2">
+                    {repoData.topics.map((topic) => (
+                      <a
+                        href={`https://github.com/topics/${topic}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="rounded-full border border-(--color-border) bg-(--color-bg-muted) px-3 py-1 text-sm font-medium text-(--color-text-secondary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-primary) hover:text-(--color-primary) dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)"
+                      >
+                        #{topic}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )
+            }
+
             <div class="flex flex-wrap gap-3">
               <div
-                class="rounded-lg border border-(--color-neutral-200) px-4 py-3 dark:border-(--color-neutral-700)"
+                class="rounded-lg border border-(--color-border) px-4 py-3 dark:border-(--color-dark-border)"
               >
                 <p
-                  class="text-xs font-semibold uppercase tracking-wide text-(--color-neutral-500)"
+                  class="text-xs font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
                 >
                   {i18n["repo.stars"]}
                 </p>
-                <p class="mt-1 text-xl font-bold">
+                <p class="mt-1 text-xl font-bold tabular-nums">
                   {repoData.stargazers_count}
                 </p>
               </div>
               {
                 repoData.language && (
-                  <div class="rounded-lg border border-(--color-neutral-200) px-4 py-3 dark:border-(--color-neutral-700)">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-(--color-neutral-500)">
+                  <div class="rounded-lg border border-(--color-border) px-4 py-3 dark:border-(--color-dark-border)">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
                       {i18n["repo.language"]}
                     </p>
                     <p class="mt-1 text-xl font-bold">{repoData.language}</p>
+                  </div>
+                )
+              }
+              {
+                repoData.license?.spdx_id && repoData.license.spdx_id !== "NOASSERTION" && (
+                  <div class="rounded-lg border border-(--color-border) px-4 py-3 dark:border-(--color-dark-border)">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                      {i18n["repo.license"]}
+                    </p>
+                    <p class="mt-1 text-xl font-bold">{repoData.license.spdx_id}</p>
+                  </div>
+                )
+              }
+              {
+                updatedLabel && (
+                  <div class="rounded-lg border border-(--color-border) px-4 py-3 dark:border-(--color-dark-border)">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                      {i18n["repo.updated"]}
+                    </p>
+                    <p class="mt-1 text-xl font-bold">{updatedLabel}</p>
                   </div>
                 )
               }
@@ -125,10 +194,10 @@ const deploymentUrl =
           </div>
 
           <aside
-            class="self-start rounded-xl border border-(--color-neutral-200) bg-(--color-neutral-50) p-5 dark:border-(--color-neutral-700) dark:bg-(--color-dark-surface-elevated)"
+            class="self-start rounded-xl border border-(--color-border) bg-(--color-bg-muted) p-5 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated)"
           >
             <p
-              class="text-xs font-bold uppercase tracking-wider text-(--color-neutral-500)"
+              class="text-xs font-bold uppercase tracking-wider text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
             >
               Deployment
             </p>
@@ -138,12 +207,12 @@ const deploymentUrl =
                   href={deploymentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-700"
+                  class="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-emerald-700 active:scale-[0.97]"
                 >
                   {i18n["deploy.label"]}
                 </a>
               ) : (
-                <p class="mt-3 text-sm leading-6 text-(--color-neutral-600) dark:text-(--color-neutral-300)">
+                <p class="mt-3 text-sm leading-6 text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
                   {i18n["repo.noDeploy"]}
                 </p>
               )
@@ -151,6 +220,17 @@ const deploymentUrl =
           </aside>
         </div>
       </section>
+
+      <!-- README preview (lazy, build-rendered when token available) -->
+      <div class="mt-8">
+        <ReadmePreview
+          client:visible
+          username="Cesar-Plyed"
+          repo={repo}
+          initialHtml={readmeHtml}
+          lang={lang}
+        />
+      </div>
     </div>
   </main>
 </MainLayout>

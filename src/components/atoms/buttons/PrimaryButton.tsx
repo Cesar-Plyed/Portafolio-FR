@@ -13,7 +13,7 @@ export default function PrimaryButton({
   return (
     <button
       type={type}
-      className={`primary-button text-black after:bg-white dark:text-white dark:after:bg-black justify-center place-content-center ${className}`}
+      className={`primary-button text-black after:bg-(--color-bg-elevated) dark:text-white dark:after:bg-(--color-dark-surface) justify-center place-content-center ${className}`}
       {...props}
     >
       {children}

@@ -1,43 +1,123 @@
 import type { GitHubDeploymentStatus } from "@typings/github";
 import { useState } from "react";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ChevronUp, ChevronDown } from "lucide-react";
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 import detectLanguage from "@shared/languageDetector";
 
 type Props = {
   initialRepos?: GitHubDeploymentStatus[];
+  position?: "right" | "bottom";
 };
 
-export const DeploymentsList = ({ initialRepos }: Props) => {
-  const [deploymentsList, setDeploymentsList] = useState<
-    GitHubDeploymentStatus[]
-  >(initialRepos || []);
-  const [isVisible, setIsVisible] = useState(true);
-  const deployLabel = (detectLanguage() === "es-MX" ? es : en)["deploy.label"];
-  const toggleLabel = isVisible ? "Ocultar despliegues" : "Mostrar despliegues";
+export const DeploymentsList = ({ initialRepos, position = "right" }: Props) => {
+  const [deploymentsList] = useState<GitHubDeploymentStatus[]>(
+    initialRepos || [],
+  );
+  const [isVisible, setIsVisible] = useState(position !== "bottom");
+  const deployLabel = detectLanguage() === "es-MX" ? es : en;
+  const label = deployLabel["deploy.label"];
+  const heading =
+    detectLanguage() === "es-MX" ? "Despliegues activos" : "Active deployments";
+  // Include the visible count so the accessible name contains the visible text
+  const toggleLabel = `${isVisible ? "Hide deployments" : "Show deployments"} (${deploymentsList.length})`;
 
   const toggleButton = (
     <button
       type="button"
       onClick={() => setIsVisible((visible) => !visible)}
       aria-label={toggleLabel}
+      aria-expanded={isVisible}
       title={toggleLabel}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-700 shadow-sm transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+      className="inline-flex items-center gap-1.5 rounded-md border border-(--color-border) bg-(--color-bg-elevated) px-3 py-1.5 text-sm font-medium text-(--color-text-secondary) shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-primary) hover:text-(--color-primary) hover:shadow-md dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)"
     >
-      {isVisible ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-success) opacity-60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-(--color-success)" />
+      </span>
+      {deploymentsList.length}
+      {isVisible ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
     </button>
   );
 
+  // Bottom docked panel (default for main page)
+  if (position === "bottom") {
+    return (
+      <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-4 sm:px-6 lg:px-8">
+        {isVisible && (
+          <div className="animate-slide-up mx-auto max-w-5xl rounded-xl border border-(--color-border) bg-(--color-bg-elevated)/95 p-4 shadow-lg backdrop-blur-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)/95">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="text-base font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
+                {heading}
+              </h3>
+              {toggleButton}
+            </div>
+
+            <ul className="grid max-h-64 gap-3 overflow-y-auto sm:grid-cols-2">
+              {deploymentsList.map(
+                ({ state, environment_url, repository_url, repository_name }) => (
+                  <li
+                    key={repository_url}
+                    className="flex items-center justify-between rounded-lg border border-(--color-border) bg-(--color-bg) p-3 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-bg)"
+                  >
+                    <div className="flex min-w-0 flex-col pr-2">
+                      <span className="truncate font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
+                        {repository_name || repository_url}
+                      </span>
+                      {environment_url ? (
+                        <a
+                          href={environment_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="truncate text-xs text-(--color-primary) hover:underline dark:text-(--color-dark-primary)"
+                        >
+                          {label}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                          —
+                        </span>
+                      )}
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
+                        state === "success"
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                          : state === "failure" || state === "error"
+                            ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                            : "bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300"
+                      }`}
+                    >
+                      {state}
+                    </span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        )}
+
+        {/* Collapsed pill */}
+        {!isVisible && (
+          <div className="mx-auto flex max-w-5xl justify-end">
+            {toggleButton}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Original right-side panel
   if (!isVisible) {
     return <div className="flex justify-end">{toggleButton}</div>;
   }
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+    <div className="rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-4 shadow-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">
-          Despliegues Activos
+        <h3 className="text-lg font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
+          {heading}
         </h3>
         {toggleButton}
       </div>
@@ -47,10 +127,10 @@ export const DeploymentsList = ({ initialRepos }: Props) => {
           ({ state, environment_url, repository_url, repository_name }) => (
             <li
               key={repository_url}
-              className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-neutral-800/80 border border-neutral-100 dark:border-neutral-700/50 text-sm"
+              className="flex items-center justify-between rounded-lg border border-(--color-border) bg-(--color-bg) p-3 text-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated)"
             >
-              <div className="flex flex-col min-w-0 pr-2">
-                <span className="font-bold text-neutral-800 dark:text-neutral-200 truncate">
+              <div className="flex min-w-0 flex-col pr-2">
+                <span className="truncate font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
                   {repository_name || repository_url}
                 </span>
                 {environment_url ? (
@@ -58,17 +138,19 @@ export const DeploymentsList = ({ initialRepos }: Props) => {
                     href={environment_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline truncate"
+                    className="truncate text-xs text-(--color-primary) hover:underline dark:text-(--color-dark-primary)"
                   >
-                    {deployLabel}
+                    {label}
                   </a>
                 ) : (
-                  <span className="text-xs text-neutral-400">Sin URL</span>
+                  <span className="text-xs text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                    —
+                  </span>
                 )}
               </div>
 
               <span
-                className={`px-2 py-0.5 text-xs font-semibold rounded-full capitalize shrink-0 ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
                   state === "success"
                     ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                     : state === "failure" || state === "error"

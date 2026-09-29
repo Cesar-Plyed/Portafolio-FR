@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import type { MediaItem } from "src/types/MediaItem";
+import type { MediaItem } from "@typings/MediaItem";
 
 interface Props {
   media: MediaItem[];
@@ -49,7 +49,7 @@ const MediaCarousel: React.FC<Props> = ({ media }) => {
 
       <div className="absolute left-2 top-1/2 -translate-y-1/2">
         <button
-          className="p-2 bg-white/80 dark:bg-neutral-800/80 rounded-md"
+          className="p-2 bg-(--color-bg-elevated)/85 dark:bg-(--color-dark-surface-elevated)/85 rounded-md transition-all duration-200 hover:scale-110"
           onClick={() => setIndex((i) => (i - 1 + media.length) % media.length)}
         >
           ‹
@@ -58,7 +58,7 @@ const MediaCarousel: React.FC<Props> = ({ media }) => {
 
       <div className="absolute right-2 top-1/2 -translate-y-1/2">
         <button
-          className="p-2 bg-white/80 dark:bg-neutral-800/80 rounded-md"
+          className="p-2 bg-(--color-bg-elevated)/85 dark:bg-(--color-dark-surface-elevated)/85 rounded-md transition-all duration-200 hover:scale-110"
           onClick={() => setIndex((i) => (i + 1) % media.length)}
         >
           ›

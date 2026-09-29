@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ProjectCard from "../atoms/cards/ProjectCard";
 import type { GitHubRepository } from "@typings/github";
 
@@ -8,6 +8,17 @@ type Props = {
 
 export default function ListProjectsClient({ initialRepos = [] }: Props) {
   const [repos, setRepos] = useState<GitHubRepository[]>(initialRepos || []);
+  const [query, setQuery] = useState("");
+  const [language, setLanguage] = useState<string>("all");
+
+  // Restore filters from the URL (?lang=…&q=…#repositories deep links)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get("lang");
+    const q = params.get("q");
+    if (lang) setLanguage(lang);
+    if (q) setQuery(q);
+  }, []);
 
   useEffect(() => {
     const handler = (e: any) => {
@@ -21,11 +32,91 @@ export default function ListProjectsClient({ initialRepos = [] }: Props) {
       window.removeEventListener("repos-updated", handler as EventListener);
   }, []);
 
+  // Keep the URL shareable without reloading (replaceState keeps history clean)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (language !== "all") params.set("lang", language);
+    else params.delete("lang");
+    if (query.trim()) params.set("q", query.trim());
+    else params.delete("q");
+    const search = params.toString();
+    const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", next);
+  }, [language, query]);
+
+  // Unique languages across repos
+  const languages = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          repos.map((r) => r.language).filter((l): l is string => Boolean(l)),
+        ),
+      ).sort(),
+    [repos],
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return repos.filter((r) => {
+      const matchesQuery =
+        !q ||
+        r.name.toLowerCase().includes(q) ||
+        (r.description || "").toLowerCase().includes(q);
+      const matchesLang = language === "all" || r.language === language;
+      return matchesQuery && matchesLang;
+    });
+  }, [repos, query, language]);
+
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {repos.map((repo) => (
-        <ProjectCard key={repo.name} repo={repo} />
-      ))}
+    <div>
+      {/* Search + filter controls */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search repositories…"
+          aria-label="Search repositories"
+          className="w-full flex-1 rounded-lg border border-(--color-border) bg-(--color-bg-elevated) px-4 py-2.5 text-sm text-(--color-text-primary) shadow-sm transition-all duration-200 placeholder:text-(--color-text-muted) focus:border-(--color-primary) focus:shadow-glow dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:text-(--color-dark-text-primary) dark:placeholder:text-(--color-dark-text-muted) dark:focus:border-(--color-dark-primary)"
+        />
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+          aria-label="Filter by language"
+          className="rounded-lg border border-(--color-border) bg-(--color-bg-elevated) px-4 py-2.5 text-sm text-(--color-text-primary) shadow-sm transition-all duration-200 focus:border-(--color-primary) focus:shadow-glow dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:text-(--color-dark-text-primary) dark:focus:border-(--color-dark-primary)"
+        >
+          <option value="all">All languages</option>
+          {languages.map((l) => (
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-(--color-border) p-10 text-center dark:border-(--color-dark-border)">
+          <p className="text-sm text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+            No repositories match “{query}”.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setLanguage("all");
+            }}
+            className="mt-3 text-sm font-medium text-(--color-primary) hover:underline dark:text-(--color-dark-primary)"
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((repo, i) => (
+            <ProjectCard key={repo.name} repo={repo} index={i % 6} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

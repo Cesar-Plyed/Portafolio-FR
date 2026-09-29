@@ -1,0 +1,90 @@
+---
+import { SITE_URL, SITE_NAME, PERSON } from "../../config/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: string;
+  /** "website" (default) or "article" */
+  type?: string;
+  /** Absolute URL; defaults to a favicon-based image */
+  image?: string;
+}
+
+const {
+  title,
+  description = "Portfolio of Cesar Castañeda López — Full-Stack Developer focused on microservices and scalable solutions.",
+  lang = "en-GB",
+  type = "website",
+  image,
+} = Astro.props;
+
+const canonical = SITE_URL + Astro.url.pathname;
+const ogLocale = lang === "es-MX" ? "es_MX" : "en_GB";
+const ogLocaleAlternate = lang === "es-MX" ? "en_GB" : "es_MX";
+const ogImage = image ?? `${SITE_URL}/og-image.png`;
+const hasCustomImage = Boolean(image);
+
+// hreflang alternates: swap the locale prefix of the current path (if any)
+const otherLangPath = Astro.url.pathname.replace(
+  /^\/(en-GB|es-MX)(?=\/|$)/,
+  (m) => (m.startsWith("/en") ? "/es-MX" : "/en-GB"),
+);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: PERSON.name,
+  jobTitle: PERSON.jobTitle,
+  url: SITE_URL,
+  sameAs: [...PERSON.sameAs],
+  knowsAbout: [...PERSON.knowsAbout],
+};
+
+const websiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: lang,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
+};
+---
+
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="sitemap" href="/sitemap.xml" />
+<link rel="alternate" hreflang="en-GB" href={SITE_URL + (lang === "en-GB" ? Astro.url.pathname : otherLangPath)} />
+<link rel="alternate" hreflang="es-MX" href={SITE_URL + (lang === "es-MX" ? Astro.url.pathname : otherLangPath)} />
+<link rel="alternate" hreflang="x-default" href={SITE_URL + "/"} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+{!hasCustomImage && (
+  <>
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+  </>
+)}
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:locale:alternate" content={ogLocaleAlternate} />
+
+<!-- Twitter -->
+<meta name="twitter:card" content={hasCustomImage ? "summary" : "summary_large_image"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Structured data -->
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />

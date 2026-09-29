@@ -7,9 +7,12 @@ import es from "../../locales/es-MX.json";
 import ListProyects from "@components/cells/list-projects.astro";
 import { FavoriteProjects } from "@components/cells/FavoriteProjects";
 import { DeploymentsList } from "@components/cells/DeploymentsList";
+import { AboutSection } from "@components/cells/AboutSection";
+import { GithubStats } from "@components/cells/GithubStats";
 import {
   fetchLatestDeploymentStatus,
   fetchRepositories,
+  fetchContributionCalendar,
 } from "@service/githubService";
 import type { GitHubRepository } from "@typings/github";
 import type { GitHubDeploymentStatus } from "@typings/github";
@@ -26,6 +29,14 @@ const description = i18n.home.description;
 const repositories = await fetchRepositories("Cesar-Plyed");
 const repos: GitHubRepository[] =
   repositories instanceof Error ? [] : repositories;
+
+// Real contribution total for the last year (token builds only);
+// the stat card is omitted entirely when unavailable — no fake numbers.
+const calendar = await fetchContributionCalendar("Cesar-Plyed");
+const totalContributions =
+  calendar && !(calendar instanceof Error)
+    ? calendar.reduce((sum, day) => sum + day.count, 0)
+    : null;
 const deploymentResults = await Promise.all(
   repos.map(async (repo): Promise<GitHubDeploymentStatus | null> => {
     const deployment = await fetchLatestDeploymentStatus(
@@ -46,28 +57,45 @@ const deployments: GitHubDeploymentStatus[] = deploymentResults.filter(
 );
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-  </head>
-  <body class="overflow-x-hidden dark:bg-black">
-    <MainLayout title={title}>
-      <div class="max-w-5xl px-4 py-12 mx-auto sm:px-6 lg:px-8">
-        <Title class="mb-6">{subtitle}</Title>
-        <Paragraph class="mb-4">
-          {description}
-        </Paragraph>
+<MainLayout title={title} lang={lang} description={description}>
+  <div class="max-w-5xl px-4 py-12 mx-auto sm:px-6 lg:px-8">
+        <!-- Hero -->
+        <section class="mb-16 animate-entrance" style="--i: 0">
+          <Title class="mb-6">{subtitle}</Title>
+          <Paragraph class="mb-6 max-w-3xl">
+            {description}
+          </Paragraph>
+          <GithubStats client:load totalRepos={repos.length} totalStars={repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0)} contributions={totalContributions} lang={lang} />
+        </section>
 
-        <!-- favorites are purely client‑side since they rely on fetch/useEffect -->
-        <section class="mb-8 space-y-6">
-          <h2 class="text-2xl font-semibold dark:text-white">
-            {i18n.home.favoritesTitle || "Favorites"}
-          </h2>
+        <!-- About Me -->
+        <section class="mb-16 animate-entrance" style="--i: 1">
+          <AboutSection
+            client:visible
+            lang={lang}
+            languages={Array.from(
+              new Set(
+                repos
+                  .map((r) => r.language)
+                  .filter((l): l is string => Boolean(l)),
+              ),
+            )}
+          />
+        </section>
+
+        <!-- Favorites -->
+        <section class="mb-16 animate-entrance" style="--i: 2">
+          <div class="mb-6 flex items-baseline justify-between gap-4">
+            <h2 class="text-2xl font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
+              {i18n.home.favoritesTitle || "Favorites"}
+            </h2>
+            <a
+              href={`/${lang}/#repositories`}
+              class="text-sm font-medium text-(--color-primary) transition-colors hover:text-(--color-primary-hover) dark:text-(--color-dark-primary)"
+            >
+              {i18n.home.viewAll || "View all"}
+            </a>
+          </div>
           <FavoriteProjects
             client:load
             favoriteNames={["XDJA", "ExploteFuit", "Role-Based-Dashboard"]}
@@ -75,21 +103,14 @@ const deployments: GitHubDeploymentStatus[] = deploymentResults.filter(
           />
         </section>
 
-        <div
-          class="mt-12"
-        >
-          <div class="space-y-8">
-            <ListProyects initialRepos={repos} />
-          </div>
-        </div>
+        <!-- All repositories -->
+        <section id="repositories" class="mb-16 animate-entrance" style="--i: 3">
+          <ListProyects initialRepos={repos} />
+        </section>
       </div>
-      <aside class="w-full lg:justify-self-end">
-        <div
-          class="fixed right-0 top-1/2 z-20 w-80 max-w-[calc(100vw-1rem)] -translate-y-1/2"
-        >
-          <DeploymentsList client:load initialRepos={deployments} />
-        </div>
+
+      <!-- Deployments — bottom panel -->
+      <aside class="w-full">
+        <DeploymentsList client:load initialRepos={deployments} position="bottom" />
       </aside>
-    </MainLayout>
-  </body>
-</html>
+</MainLayout>

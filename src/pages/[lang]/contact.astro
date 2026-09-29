@@ -12,60 +12,54 @@ const { lang } = Astro.params;
 const i18n = lang === "es-MX" ? es : en;
 const title = i18n["contact.title"];
 
-const { size = "base", muted = false, class: className = "" } = Astro.props;
-
-const sizeClasses = {
-    sm: "text-sm",
-    base: "text-base",
-    lg: "text-lg",
-};
-
-const colorClasses = muted
-    ? "text-neutral-500 dark:text-neutral-400"
-    : "text-neutral-700 dark:text-neutral-200";
-
-const baseClasses = "leading-relaxed";
+const channels = [
+    {
+        href: "https://www.linkedin.com/in/cesar-casta%C3%B1eda-l%C3%B3pez-24053b363/",
+        label: "LinkedIn",
+        detail: "Cesar Castañeda López",
+    },
+    {
+        href: "https://wa.me/524493124253",
+        label: "WhatsApp",
+        detail: "(+52) 449 312 4253",
+    },
+    {
+        href: "mailto:cesar.plyed@gmail.com",
+        label: "Email",
+        detail: "cesar.plyed@gmail.com",
+    },
+];
 ---
 
-<MainLayout title={title} lang={lang}>
-    <div class="max-w-5xl px-4 py-12 mx-auto sm:px-6 lg:px-8">
-        <Title class="mb-4">{i18n["contact.title"]}</Title>
-        <ul>
-            <li>
-                <a
-                    href="https://www.linkedin.com/in/cesar-casta%C3%B1eda-l%C3%B3pez-24053b363/"
-                    target="_blank"
-                    class:list={[
-                        baseClasses,
-                        sizeClasses[size],
-                        colorClasses,
-                        className,
-                    ]}>Linkedin</a
-                >
-            </li>
-            <li>
-                <a
-                    href="https://wa.me/524493124253"
-                    target="_blank"
-                    class:list={[
-                        baseClasses,
-                        sizeClasses[size],
-                        colorClasses,
-                        className,
-                    ]}>(+52) 449 312 4253</a
-                >
-            </li>
-            <li>
-                <a
-                    href="mailto:cesar.plyed@gmail.com"
-                    class:list={[
-                        baseClasses,
-                        sizeClasses[size],
-                        colorClasses,
-                        className,
-                    ]}>cesar.plyed@gmail.com</a
-                >
-            </li>
+<MainLayout title={title} lang={lang} description={i18n["contact.description"] || "Get in touch."}>
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="animate-entrance">
+            <Title class="mb-4">{i18n["contact.title"]}</Title>
+            <p class="mb-8 max-w-3xl text-base text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
+                {i18n[""] || "Get in touch."}
+            </p>
+        </div>
+
+        <ul class="grid gap-4 sm:grid-cols-3">
+            {
+                channels.map((channel, i) => (
+                    <li class="animate-entrance entrance-delay" style={`--i: ${i + 1}`}>
+                        <a
+                            href={channel.href}
+                            target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
+                            rel="noopener noreferrer"
+                            class="group flex h-full flex-col gap-1 rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-(--color-primary)/40 hover:shadow-md dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-primary)/50 focus-ring"
+                        >
+                            <span class="text-sm font-semibold text-(--color-text-primary) transition-colors group-hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:group-hover:text-(--color-dark-primary)">
+                                {channel.label}
+                            </span>
+                            <span class="break-all text-sm text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+                                {channel.detail}
+                            </span>
+                        </a>
+                    </li>
+                ))
+            }
         </ul>
     </div>
 </MainLayout>

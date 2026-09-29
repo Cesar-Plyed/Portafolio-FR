@@ -49,18 +49,19 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang }) =
 
   return (
     <nav
+      aria-label="Main"
       className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-300 ease-in-out ${
         isVisible ? 'translate-y-0' : '-translate-y-full'
       } ${className}`}
     >
-      <div className="border-b shadow-sm bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm border-neutral-200 dark:border-neutral-700">
+      <div className="border-b border-(--color-border) bg-(--color-bg-elevated)/85 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)/85">
         <div className="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo/Title */}
             <div className="shrink-0">
               <a
                 href={lang === 'en-GB' ? '/en-GB/' : '/es-MX/'}
-                className="text-2xl font-semibold tracking-tight transition-colors duration-200 text-neutral-900 dark:text-neutral-50 hover:text-primary dark:hover:text-primary"
+                className="font-display text-2xl font-semibold tracking-tight transition-colors duration-200 text-(--color-text-primary) hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:hover:text-(--color-dark-primary)"
               >
                 {title}
               </a>

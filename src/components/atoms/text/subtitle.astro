@@ -17,7 +17,7 @@ const sizeClasses: Record<NonNullable<Props['size']>, string> = {
   'lg': 'text-xl md:text-2xl'
 };
 
-const baseClasses = "font-medium tracking-tight text-balance text-neutral-700 dark:text-neutral-300";
+const baseClasses = "font-medium tracking-tight text-balance text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)";
 ---
 
 <Tag class:list={[baseClasses, sizeClasses[size], className]}>

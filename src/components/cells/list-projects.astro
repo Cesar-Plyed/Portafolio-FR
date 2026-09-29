@@ -1,6 +1,5 @@
 ---
 import ListProjectsClient from "./ListProjectsClient";
-import UpdateRepositoryes from "../atoms/buttons/UpdateRepositoryes";
 import type { GitHubRepository } from "@typings/github";
 
 //laguage
@@ -26,16 +25,13 @@ const title2 = i18n.home.title2;
   {
     initialRepos.length > 0 ? (
       <section class="space-y-6">
-        <h2 class="text-3xl font-bold text-(--color-neutral-900) dark:text-(--color-neutral-100)">
+        <h2 class="text-3xl font-bold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
           GitHub {title2}
         </h2>
-        <div class="flex items-center justify-between">
-          <UpdateRepositoryes client:load />
-        </div>
         <ListProjectsClient client:load initialRepos={initialRepos} />
       </section>
     ) : (
-      <p class="text-(--color-neutral-600) dark:text-(--color-neutral-400)">
+      <p class="text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
         No repositories found.
       </p>
     )

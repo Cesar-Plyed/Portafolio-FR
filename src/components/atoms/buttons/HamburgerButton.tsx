@@ -36,9 +36,11 @@ export const HamburgerButton: React.FC<ButtonProps> = ({
       className={`flex w-full h-full items-center justify-end relative `}
     >
       <button
+        id="menu-toggle"
         onClick={toggleSidebar}
         aria-label={isActive ? "Close menu" : "Open menu"}
         aria-expanded={isActive}
+        aria-controls="navigation-sidebar"
         className={`group grid place-items-center absolute w-8.75 h-7 cursor-pointer ${className}`}
       >
         <span

@@ -34,12 +34,12 @@ export default function SecondaryButton({
   };
 
   const variantClasses = {
-    'outline': 'border border-neutral-300 dark:border-neutral-600 bg-transparent hover:bg-neutral-100 dark:hover:bg-neutral-800/50 text-neutral-700 dark:text-neutral-200',
-    'ghost': 'border-0 bg-transparent hover:bg-neutral-100 dark:hover:bg-neutral-800/50 text-neutral-700 dark:text-neutral-200',
-    'subtle': 'border-0 bg-neutral-100 dark:bg-neutral-800/30 hover:bg-neutral-200 dark:hover:bg-neutral-700/50 text-neutral-700 dark:text-neutral-200'
+    'outline': 'border border-(--color-border) dark:border-(--color-dark-border-strong) bg-transparent hover:bg-(--color-bg-muted) dark:hover:bg-(--color-dark-surface-elevated)/60 text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)',
+    'ghost': 'border-0 bg-transparent hover:bg-(--color-bg-muted) dark:hover:bg-(--color-dark-surface-elevated)/60 text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)',
+    'subtle': 'border-0 bg-(--color-bg-muted) dark:bg-(--color-dark-surface-elevated)/50 hover:bg-(--color-border) dark:hover:bg-(--color-dark-border)/60 text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)'
   };
 
-  const baseClasses = "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 focus-ring cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 focus-ring cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed";
 
   const classes = `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`;
 

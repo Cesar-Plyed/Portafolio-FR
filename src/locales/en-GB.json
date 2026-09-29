@@ -4,11 +4,18 @@
     "subtitle": "Welcome to my portfolio",
     "description": "On this page you'll see all my GitHub repositories",
     "title2": " Repositories",
-    "favoritesTitle": "This are my favorite repositoryes"
+    "favoritesTitle": "This are my favorite repositoryes",
+    "allRepos": "All repositories",
+    "viewAll": "View all",
+    "readMore": "Read more"
   },
 
   "about.title": "About Me",
   "about.description": "Full-Stack Developer | Passionate about Microservices & Scalable Solutions: I am a Full-Stack Developer focused on building efficient and secure digital products. My most significant achievement is developing a Role-Based Dashboard using a microservices architecture, which allowed for better data management and system security. I have experience with a wide tech stack including Java, PHP, C#, and JavaScript, working with frameworks like React, Angular, and Laravel. I enjoy solving complex problems using Agile methodologies (Scrum) and integrating AI tools to optimize development workflows. Currently looking for my next challenge as a Junior Full-Stack Developer to contribute to innovative projects and continue growing professionally.",
+  "about.strength.1": "Microservices architecture and scalable system design",
+  "about.strength.2": "Role-based dashboards (RBAC) with strong security",
+  "about.strength.3": "Agile / Scrum teamwork and clean code practices",
+  "about.strength.4": "AI-assisted development workflows",
 
   "contact.title": "Contact",
   "contact.description": "Get in touch.",
@@ -17,6 +24,9 @@
   "repo.description": "Description",
   "repo.stars": "Stars",
   "repo.language": "Primary technology",
+  "repo.topics": "Topics",
+  "repo.license": "License",
+  "repo.updated": "Updated",
   "repo.github": "View on GitHub",
   "repo.noDescription": "This repository has no description.",
   "repo.noDeploy": "This repository has no available deployment."

@@ -5,8 +5,8 @@ import React, { useEffect, useState } from "react";
 
 interface FavoriteProjectsProps {
   /**
-   * one or more repository names (case‑insensitive) that should be shown
-   * as “favorites”.
+   * one or more repository names (case-insensitive) that should be shown
+   * as "favorites".
    * if omitted or empty, all repositories are rendered.
    */
   favoriteNames?: string[];
@@ -41,19 +41,19 @@ export const FavoriteProjects = ({
 
   if (filtered.length === 0) {
     return (
-      <div className="w-full grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 place-items-center">
-        {filtered.map((repo) => (
-          <SecondaryButton>{repo.name}</SecondaryButton>
-        ))}
+      <div className="grid w-full grid-cols-1 place-items-center gap-6 rounded-xl border border-dashed border-(--color-border) p-8 md:grid-cols-2 lg:grid-cols-3 dark:border-(--color-dark-border)">
+        <p className="col-span-full text-sm text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+          No favorite repositories yet.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {filtered.map((repo) => (
+    <div className="grid w-full grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {filtered.map((repo, i) => (
         <div key={repo.id} className="h-full">
-          <ProjectCard repo={repo} />
+          <ProjectCard repo={repo} index={i} />
         </div>
       ))}
     </div>

@@ -1,5 +1,4 @@
 import { Star, ExternalLink } from "lucide-react";
-import PrimaryButton from "../buttons/PrimaryButton";
 import SecondaryButton from "../buttons/SecondaryButton";
 import detectLanguage from "@shared/languageDetector";
 import { Icon } from "@iconify/react";
@@ -9,16 +8,19 @@ import type { GitHubRepository } from "@typings/github";
 interface ProjectCardProps {
   repo: GitHubRepository;
   className?: string;
+  /** Entrance stagger index (set by parent list). */
+  index?: number;
 }
 
-export default function ProjectCard({ repo, className }: ProjectCardProps) {
+export default function ProjectCard({ repo, className, index }: ProjectCardProps) {
   const languageIconList = repo.language
     ? [languageIcons[repo.language]].filter(Boolean)
     : [];
 
   return (
     <article
-      className={`${className} group relative flex h-full min-h-56 min-w-0 flex-col gap-4 overflow-hidden rounded-lg border border-(--color-neutral-200) bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-(--color-neutral-800) dark:bg-(--color-dark-surface)`}
+      className={`${className ?? ""} group relative flex h-full min-h-56 min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-6 transition-all duration-300 hover:-translate-y-1 hover:border-(--color-primary)/40 hover:shadow-lg animate-entrance dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-primary)/50`}
+      style={index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined}
     >
       {/* Header */}
       <div className="flex min-w-0 items-start justify-between gap-3">
@@ -34,53 +36,50 @@ export default function ProjectCard({ repo, className }: ProjectCardProps) {
             }
           }}
         >
-          <h3 className="min-w-0 truncate py-0 text-xl font-semibold text-(--color-neutral-900) transition-colors duration-200 group-hover:text-(--color-primary) dark:text-(--color-neutral-100)">
+          <h3 className="min-w-0 truncate py-0 text-xl font-semibold text-(--color-text-primary) transition-colors duration-200 group-hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:group-hover:text-(--color-dark-primary)">
             {repo.name}
           </h3>
         </SecondaryButton>
 
-        <PrimaryButton className="items-center px-1 py-2 h-lg">
-          <a
-            href={repo.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 rounded-md text-(--color-neutral-500) hover:text-(--color-primary) hover:bg-(--color-neutral-100) dark:hover:bg-(--color-dark-surface-elevated) transition-colors duration-200"
-          >
-            <ExternalLink style={{ width: "20px", height: "20px" }} />
-          </a>
-        </PrimaryButton>
+        {/* Direct anchor (no button wrapper): valid nesting + ≥24×24 tap target */}
+        <a
+          href={repo.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${repo.name} on GitHub`}
+          className="shrink-0 rounded-md p-2 text-(--color-text-muted) transition-all duration-200 hover:text-(--color-primary) hover:bg-(--color-bg-muted) focus-ring dark:text-(--color-dark-text-muted) dark:hover:bg-(--color-dark-surface-elevated) dark:hover:text-(--color-dark-primary)"
+        >
+          <ExternalLink style={{ width: "18px", height: "18px" }} />
+        </a>
       </div>
 
       {/* Description */}
-      <p className="text-sm text-(--color-neutral-600) dark:text-(--color-neutral-400) line-clamp-2 grow">
+      <p className="grow text-sm text-(--color-text-secondary) line-clamp-2 dark:text-(--color-dark-text-secondary)">
         {repo.description || "No description available"}
       </p>
 
       {/* Footer */}
-      <div className="flex items-center gap-2 pt-2 border-t border-(--color-neutral-200) dark:border-(--color-neutral-800)">
-        <div className="flex items-center gap-1.5 text-sm text-(--color-neutral-600) dark:text-(--color-neutral-400)">
+      <div className="flex items-center gap-2 border-t border-(--color-border) pt-2 dark:border-(--color-dark-border)">
+        <div className="flex items-center gap-1.5 text-sm text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
           <Star
             style={{
               width: "16px",
               height: "16px",
               color: "var(--color-accent-ice-dark)",
-              fill:
-                repo.stargazers_count > 0
-                  ? "var(--color-accent-ice-dark)"
-                  : "none",
+              fill: repo.stargazers_count > 0 ? "var(--color-accent-ice-dark)" : "none",
             }}
           />
-          <span className="font-medium">{repo.stargazers_count}</span>
+          <span className="font-medium tabular-nums">{repo.stargazers_count}</span>
 
           {/* Language Icons */}
-          <div className="flex gap-2 ml-3">
+          <div className="ml-3 flex gap-2">
             {languageIconList.map((icon) => (
               <Icon
                 key={icon}
                 icon={icon}
                 width="22"
                 height="22"
-                className="transition-all duration-200 dark:brightness-90 dark:contrast-125 hover:scale-110"
+                className="transition-transform duration-300 hover:scale-125 hover:rotate-3 dark:brightness-90 dark:contrast-125"
               />
             ))}
           </div>

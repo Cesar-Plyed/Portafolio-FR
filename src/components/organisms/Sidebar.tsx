@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ThemeChangeButton } from '@components/atoms/buttons/ThemeChangeButton';
 
 interface SidebarProps {
@@ -30,6 +30,8 @@ const getNavItems = (langPrefix: string): NavItem[] => {
 
 export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     // Listen for sidebar toggle events
@@ -44,17 +46,58 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
     };
   }, []);
 
+  // Focus management: move focus into the sidebar when it opens,
+  // and return it to the menu button when it closes.
+  useEffect(() => {
+    if (isOpen) {
+      wasOpen.current = true;
+      requestAnimationFrame(() => {
+        asideRef.current?.querySelector<HTMLElement>('a')?.focus();
+      });
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      document.getElementById('menu-toggle')?.focus();
+    }
+  }, [isOpen]);
+
+  const close = () => {
+    setIsOpen(false);
+    window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: { isOpen: false } }));
+  };
+
+  // Escape closes; Tab cycles inside the sidebar while it is open (focus trap)
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const focusables = asideRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled])',
+    );
+    if (!focusables || focusables.length === 0) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   // Close sidebar when clicking on a link
   const handleLinkClick = () => {
-    setIsOpen(false);
-    // Dispatch close event
-    window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: { isOpen: false } }));
+    close();
   };
 
   // Close sidebar when clicking overlay
   const handleOverlayClick = () => {
-    setIsOpen(false);
-    window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: { isOpen: false } }));
+    close();
   };
 
   // derive language prefix from current location (client-side)
@@ -74,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
       {/* Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 transition-opacity duration-300 bg-black/40 backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-black/40 opacity-100 backdrop-blur-[2px] transition-opacity duration-300"
           onClick={handleOverlayClick}
           aria-hidden="true"
         />
@@ -82,28 +125,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white dark:bg-neutral-900 border-r border-neutral-200 dark:border-neutral-700 z-50 transform transition-transform duration-300 ease-in-out ${
+        ref={asideRef}
+        id="navigation-sidebar"
+        onKeyDown={handleKeyDown}
+        className={`fixed left-0 top-0 z-50 h-full w-64 border-r border-(--color-border) bg-(--color-bg-elevated) transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${className}`}
         aria-label="Navigation sidebar"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex h-full flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-neutral-200 dark:border-neutral-700">
-            <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50">
+          <div className="border-b border-(--color-border) p-6 dark:border-(--color-dark-border)">
+            <h2 className="font-display text-xl font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
               Menu
             </h2>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 overflow-y-auto scrollbar-hidden">
-            {/* Using same classes as configured Ul component (variant='minimal') */}
-            <ul className="space-y-1 list-none">
-              {navItems.map((item) => (
-                /* Using same classes as configured Li component (interactive=true) */
-                <li 
+          <nav aria-label="Menu" className="flex-1 overflow-y-auto p-4 scrollbar-hidden">
+            <ul className="list-none space-y-1">
+              {navItems.map((item, i) => (
+                <li
                   key={item.href}
-                  className="px-3 py-2 transition-colors duration-200 rounded-sm cursor-pointer text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/50"
+                  className="cursor-pointer rounded-md px-3 py-2.5 text-(--color-text-secondary) transition-all duration-200 hover:bg-(--color-bg-muted) hover:text-(--color-text-primary) dark:text-(--color-dark-text-secondary) dark:hover:bg-(--color-dark-surface-elevated) dark:hover:text-(--color-dark-text-primary) animate-entrance entrance-delay"
+                  style={{ '--i': i } as React.CSSProperties}
                 >
                   <a
                     href={item.href}
@@ -118,10 +165,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
           </nav>
 
           {/* Footer */}
-          <div className="p-6 border-t border-neutral-200 dark:border-neutral-700">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              <ThemeChangeButton />
-            </p>
+          <div className="border-t border-(--color-border) p-6 dark:border-(--color-dark-border)">
+            <ThemeChangeButton />
           </div>
         </div>
       </aside>

@@ -1,7 +1,9 @@
 ---
 import MainLayout from "@layouts/main-layout.astro";
 import Title from "@components/atoms/text/title.astro";
-import Paragraph from "@components/atoms/text/paragraph.astro";
+import ContributionHeatmap from "@components/cells/ContributionHeatmap";
+import { fetchContributionCalendar } from "@service/githubService";
+import type { ContributionDay } from "@service/githubService";
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 
@@ -15,11 +17,68 @@ export async function getStaticPaths() {
 const { lang } = Astro.params;
 const i18n = lang === 'es-MX' ? es : en;
 const title = i18n['about.title'];
+
+// Full-year calendar when GITHUB_TOKEN is available at build time;
+// the island falls back to recent public events (client-side) otherwise.
+let calendarDays: ContributionDay[] | null = null;
+const calendarResult = await fetchContributionCalendar("Cesar-Plyed");
+if (calendarResult && !(calendarResult instanceof Error)) {
+  calendarDays = calendarResult;
+}
+
+const techStack = ["Java", "PHP", "C#", "JavaScript", "React", "Angular", "Laravel", "Microservices", "Scrum", "AI Tools"];
+const strengths = [
+  { key: "about.strength.1", label: "Microservices architecture" },
+  { key: "about.strength.2", label: "Role-based dashboards (RBAC)" },
+  { key: "about.strength.3", label: "Agile / Scrum workflows" },
+  { key: "about.strength.4", label: "AI-assisted development" },
+];
 ---
 
-<MainLayout title={title} lang={lang}>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <Title class="mb-4">{i18n['about.title']}</Title>
-    <Paragraph>{i18n['about.description']}</Paragraph>
+<MainLayout title={title} lang={lang} description={i18n['about.description'].slice(0, 160) + "…"}>
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="animate-entrance">
+      <Title class="mb-6">{i18n['about.title']}</Title>
+    </div>
+
+    <section class="animate-entrance rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-6 shadow-sm sm:p-8 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)" style="--i: 1">
+      <p class="max-w-3xl text-base leading-relaxed text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
+        {i18n['about.description']}
+      </p>
+    </section>
+
+    <!-- Highlights -->
+    <section class="mt-8 grid gap-4 sm:grid-cols-2" style="--i: 2">
+      {strengths.map((item) => (
+        <div class="animate-entrance entrance-delay flex items-start gap-3 rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)" style={`--i: ${i18n[item.key] ? 2 + strengths.indexOf(item) : 2}`}>
+          <span class="mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-(--color-primary) dark:bg-(--color-dark-primary)" aria-hidden="true"></span>
+          <span class="text-sm font-medium text-(--color-text-primary) dark:text-(--color-dark-text-primary)">{i18n[item.key]}</span>
+        </div>
+      ))}
+    </section>
+
+    <!-- Tech stack -->
+    <section class="mt-8 animate-entrance" style="--i: 6">
+      <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
+        {lang === 'es-MX' ? 'Tecnologías' : 'Technologies'}
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {techStack.map((tech) => (
+          <span class="rounded-full border border-(--color-border) bg-(--color-bg-muted) px-3 py-1 text-sm font-medium text-(--color-text-secondary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-primary) hover:text-(--color-primary) dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)">
+            {tech}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- Contribution heatmap (anchor target for the home-page stat link) -->
+    <section id="contributions" class="mt-8 scroll-mt-24">
+      <ContributionHeatmap
+        client:visible
+        username="Cesar-Plyed"
+        initialDays={calendarDays}
+        lang={lang}
+      />
+    </section>
   </div>
 </MainLayout>
