@@ -8,19 +8,25 @@ import detectLanguage from "@shared/languageDetector";
 type Props = {
   initialRepos?: GitHubDeploymentStatus[];
   position?: "right" | "bottom";
+  /** Page locale; falls back to the browser language when omitted. */
+  lang?: string;
 };
 
-export const DeploymentsList = ({ initialRepos, position = "right" }: Props) => {
+export const DeploymentsList = ({
+  initialRepos,
+  position = "right",
+  lang,
+}: Props) => {
   const [deploymentsList] = useState<GitHubDeploymentStatus[]>(
     initialRepos || [],
   );
   const [isVisible, setIsVisible] = useState(position !== "bottom");
-  const deployLabel = detectLanguage() === "es-MX" ? es : en;
-  const label = deployLabel["deploy.label"];
-  const heading =
-    detectLanguage() === "es-MX" ? "Despliegues activos" : "Active deployments";
+  const locale = lang ?? detectLanguage();
+  const i18n = locale === "es-MX" ? es : en;
+  const label = i18n["deploy.label"];
+  const heading = i18n["deploy.heading"];
   // Include the visible count so the accessible name contains the visible text
-  const toggleLabel = `${isVisible ? "Hide deployments" : "Show deployments"} (${deploymentsList.length})`;
+  const toggleLabel = `${isVisible ? i18n["deploy.hide"] : i18n["deploy.show"]} (${deploymentsList.length})`;
 
   const toggleButton = (
     <button

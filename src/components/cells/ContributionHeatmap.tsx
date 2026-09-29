@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { ContributionDay } from "@service/githubService";
 import { fetchRecentEvents } from "@service/githubService";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
 
 interface ContributionHeatmapProps {
   username: string;
@@ -19,7 +21,11 @@ const LEVEL_COLORS = [
   "bg-blue-700 dark:bg-blue-400",
 ];
 
-const WEEKDAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
+const WEEKDAY_INDEXES: ("heatmap.mon" | "heatmap.wed" | "heatmap.fri")[] = [
+  "heatmap.mon",
+  "heatmap.wed",
+  "heatmap.fri",
+];
 
 function buildWeeks(days: ContributionDay[]): ContributionDay[][] {
   if (days.length === 0) return [];
@@ -52,33 +58,21 @@ export default function ContributionHeatmap({
   const [days, setDays] = useState<ContributionDay[] | null>(initialDays);
   const [status, setStatus] = useState<Status>(initialDays ? "ready" : "loading");
 
-  const strings = {
-    "en-GB": {
-      title: "Contribution activity",
-      subtitleYear: "Contributions in the last year",
-      subtitleRecent: "Public activity in the last 90 days",
-      loading: "Loading activity…",
-      error: "Couldn't load contribution activity right now.",
-      less: "Less",
-      more: "More",
-      noTokenHint:
-        "Full-year calendar requires a GITHUB_TOKEN at build time — showing recent public events instead.",
-      day: (n: number, date: string) => `${n} contributions on ${date}`,
-    },
-    "es-MX": {
-      title: "Actividad de contribuciones",
-      subtitleYear: "Contribuciones en el último año",
-      subtitleRecent: "Actividad pública en los últimos 90 días",
-      loading: "Cargando actividad…",
-      error: "No se pudo cargar la actividad en este momento.",
-      less: "Menos",
-      more: "Más",
-      noTokenHint:
-        "El calendario completo requiere un GITHUB_TOKEN al compilar — se muestran eventos públicos recientes.",
-      day: (n: number, date: string) => `${n} contribuciones el ${date}`,
-    },
+  const i18n = lang === "es-MX" ? es : en;
+  const t = {
+    title: i18n["heatmap.title"],
+    subtitleYear: i18n["heatmap.subtitleYear"],
+    subtitleRecent: i18n["heatmap.subtitleRecent"],
+    loading: i18n["heatmap.loading"],
+    error: i18n["heatmap.error"],
+    less: i18n["heatmap.less"],
+    more: i18n["heatmap.more"],
+    noTokenHint: i18n["heatmap.noTokenHint"],
+    suffix: i18n["heatmap.contributions"],
+    day: (n: number, date: string) =>
+      i18n["heatmap.day"].replace("{n}", String(n)).replace("{date}", date),
   };
-  const t = strings[lang as keyof typeof strings] || strings["en-GB"];
+  const weekdayLabels = ["", i18n[WEEKDAY_INDEXES[0]], "", i18n[WEEKDAY_INDEXES[1]], "", i18n[WEEKDAY_INDEXES[2]], ""];
   const isFullYear = initialDays !== null && (initialDays?.length ?? 0) > 360;
 
   useEffect(() => {
@@ -148,7 +142,7 @@ export default function ContributionHeatmap({
         <span className="text-sm font-medium tabular-nums text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
           {total.toLocaleString()}{" "}
           <span className="text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
-            {lang === "es-MX" ? "contribuciones" : "contributions"}
+            {t.suffix}
           </span>
         </span>
       </div>
@@ -177,7 +171,7 @@ export default function ContributionHeatmap({
             <div className="inline-flex gap-3">
               {/* weekday labels */}
               <div className="grid grid-rows-7 gap-1 pr-1 pt-5 text-[10px] leading-none text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
-                {WEEKDAY_LABELS.map((label, i) => (
+                {weekdayLabels.map((label, i) => (
                   <span key={i} className="flex h-3 items-center">
                     {label}
                   </span>

@@ -1,12 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import ProjectCard from "../atoms/cards/ProjectCard";
 import type { GitHubRepository } from "@typings/github";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
 
 type Props = {
   initialRepos?: GitHubRepository[];
+  lang?: string;
 };
 
-export default function ListProjectsClient({ initialRepos = [] }: Props) {
+export default function ListProjectsClient({
+  initialRepos = [],
+  lang = "en-GB",
+}: Props) {
+  const i18n = lang === "es-MX" ? es : en;
   const [repos, setRepos] = useState<GitHubRepository[]>(initialRepos || []);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState<string>("all");
@@ -75,17 +82,17 @@ export default function ListProjectsClient({ initialRepos = [] }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search repositories…"
-          aria-label="Search repositories"
+          placeholder={i18n["search.placeholder"]}
+          aria-label={i18n["search.aria"]}
           className="w-full flex-1 rounded-lg border border-(--color-border) bg-(--color-bg-elevated) px-4 py-2.5 text-sm text-(--color-text-primary) shadow-sm transition-all duration-200 placeholder:text-(--color-text-muted) focus:border-(--color-primary) focus:shadow-glow dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:text-(--color-dark-text-primary) dark:placeholder:text-(--color-dark-text-muted) dark:focus:border-(--color-dark-primary)"
         />
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value)}
-          aria-label="Filter by language"
+          aria-label={i18n["search.filterAria"]}
           className="rounded-lg border border-(--color-border) bg-(--color-bg-elevated) px-4 py-2.5 text-sm text-(--color-text-primary) shadow-sm transition-all duration-200 focus:border-(--color-primary) focus:shadow-glow dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:text-(--color-dark-text-primary) dark:focus:border-(--color-dark-primary)"
         >
-          <option value="all">All languages</option>
+          <option value="all">{i18n["search.allLanguages"]}</option>
           {languages.map((l) => (
             <option key={l} value={l}>
               {l}
@@ -97,7 +104,7 @@ export default function ListProjectsClient({ initialRepos = [] }: Props) {
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-(--color-border) p-10 text-center dark:border-(--color-dark-border)">
           <p className="text-sm text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
-            No repositories match “{query}”.
+            {i18n["search.noMatch"].replace("{query}", query)}
           </p>
           <button
             type="button"
@@ -107,13 +114,13 @@ export default function ListProjectsClient({ initialRepos = [] }: Props) {
             }}
             className="mt-3 text-sm font-medium text-(--color-primary) hover:underline dark:text-(--color-dark-primary)"
           >
-            Clear filters
+            {i18n["search.clear"]}
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((repo, i) => (
-            <ProjectCard key={repo.name} repo={repo} index={i % 6} />
+            <ProjectCard key={repo.name} repo={repo} index={i % 6} lang={lang} />
           ))}
         </div>
       )}

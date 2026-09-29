@@ -1,12 +1,18 @@
 import { useState, useEffect } from "react";
+import en from "../../../locales/en-GB.json";
+import es from "../../../locales/es-MX.json";
 
 interface ButtonProps {
     className?: string;
+    /** Page locale — drives the accessible name. */
+    lang?: string;
 }
 
 export const HamburgerButton: React.FC<ButtonProps> = ({
     className = "",
+    lang = "en-GB",
 }) => {
+    const i18n = lang === "es-MX" ? es : en;
     const [isActive, setIsActive] = useState(false);
     
     // Listen for sidebar toggle events from other sources
@@ -38,7 +44,7 @@ export const HamburgerButton: React.FC<ButtonProps> = ({
       <button
         id="menu-toggle"
         onClick={toggleSidebar}
-        aria-label={isActive ? "Close menu" : "Open menu"}
+        aria-label={isActive ? i18n["nav.closeMenu"] : i18n["nav.openMenu"]}
         aria-expanded={isActive}
         aria-controls="navigation-sidebar"
         className={`group grid place-items-center absolute w-8.75 h-7 cursor-pointer ${className}`}

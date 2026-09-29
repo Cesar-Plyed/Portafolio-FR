@@ -4,15 +4,25 @@ import detectLanguage from "@shared/languageDetector";
 import { Icon } from "@iconify/react";
 import { languageIcons } from "@typings/languageIcons";
 import type { GitHubRepository } from "@typings/github";
+import en from "../../../locales/en-GB.json";
+import es from "../../../locales/es-MX.json";
 
 interface ProjectCardProps {
   repo: GitHubRepository;
   className?: string;
   /** Entrance stagger index (set by parent list). */
   index?: number;
+  /** Current locale — drives fallback strings. */
+  lang?: string;
 }
 
-export default function ProjectCard({ repo, className, index }: ProjectCardProps) {
+export default function ProjectCard({
+  repo,
+  className,
+  index,
+  lang = "en-GB",
+}: ProjectCardProps) {
+  const i18n = lang === "es-MX" ? es : en;
   const languageIconList = repo.language
     ? [languageIcons[repo.language]].filter(Boolean)
     : [];
@@ -55,7 +65,7 @@ export default function ProjectCard({ repo, className, index }: ProjectCardProps
 
       {/* Description */}
       <p className="grow text-sm text-(--color-text-secondary) line-clamp-2 dark:text-(--color-dark-text-secondary)">
-        {repo.description || "No description available"}
+        {repo.description || i18n["repo.noDescription"]}
       </p>
 
       {/* Footer */}

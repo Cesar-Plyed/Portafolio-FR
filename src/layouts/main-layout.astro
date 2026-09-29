@@ -48,7 +48,7 @@ import "@fontsource/jetbrains-mono/latin-500.css";
         <Navbar title={title} lang={lang} client:load className="row-start-1 row-end-2"/>
 
         {/* Sidebar navigation */}
-        <Sidebar client:load />
+        <Sidebar lang={lang} client:load />
 
         {/* Main content with top padding to account for fixed navbar */}
         <main id="main-content" tabindex="-1" class="pt-16 outline-none row-start-2 row-end-3">

@@ -1,14 +1,12 @@
 {
-  "home": {
-    "title": "My portfolio",
-    "subtitle": "Welcome to my portfolio",
-    "description": "On this page you'll see all my GitHub repositories",
-    "title2": " Repositories",
-    "favoritesTitle": "This are my favorite repositoryes",
-    "allRepos": "All repositories",
-    "viewAll": "View all",
-    "readMore": "Read more"
-  },
+  "home.title": "My portfolio",
+  "home.subtitle": "Welcome to my portfolio",
+  "home.description": "Here you'll find all my GitHub repositories.",
+  "home.reposHeading": "GitHub Repositories",
+  "home.favoritesTitle": "My favorite repositories",
+  "home.viewAll": "View all",
+  "home.readMore": "Read more",
+  "home.noRepos": "No repositories found.",
 
   "about.title": "About Me",
   "about.description": "Full-Stack Developer | Passionate about Microservices & Scalable Solutions: I am a Full-Stack Developer focused on building efficient and secure digital products. My most significant achievement is developing a Role-Based Dashboard using a microservices architecture, which allowed for better data management and system security. I have experience with a wide tech stack including Java, PHP, C#, and JavaScript, working with frameworks like React, Angular, and Laravel. I enjoy solving complex problems using Agile methodologies (Scrum) and integrating AI tools to optimize development workflows. Currently looking for my next challenge as a Junior Full-Stack Developer to contribute to innovative projects and continue growing professionally.",
@@ -21,6 +19,10 @@
   "contact.description": "Get in touch.",
 
   "deploy.label": "Visit site",
+  "deploy.heading": "Active deployments",
+  "deploy.show": "Show deployments",
+  "deploy.hide": "Hide deployments",
+
   "repo.description": "Description",
   "repo.stars": "Stars",
   "repo.language": "Primary technology",
@@ -29,5 +31,48 @@
   "repo.updated": "Updated",
   "repo.github": "View on GitHub",
   "repo.noDescription": "This repository has no description.",
-  "repo.noDeploy": "This repository has no available deployment."
+  "repo.noDeploy": "No deployment is available for this repository.",
+  "repo.back": "Repositories",
+
+  "search.placeholder": "Search repositories…",
+  "search.aria": "Search repositories",
+  "search.filterAria": "Filter by language",
+  "search.allLanguages": "All languages",
+  "search.noMatch": "No repositories match “{query}”.",
+  "search.clear": "Clear filters",
+
+  "favorites.empty": "No favorite repositories yet.",
+
+  "stats.repos": "Public repos",
+  "stats.stars": "Total stars",
+  "stats.contributions": "Contributions",
+  "stats.contributionsAria": "View contribution activity on the About page",
+
+  "readme.title": "README",
+  "readme.loading": "Loading README…",
+  "readme.empty": "This repository has no README file.",
+  "readme.error": "Couldn't load the README. Open it on GitHub instead.",
+  "readme.open": "View on GitHub",
+
+  "heatmap.title": "Contribution activity",
+  "heatmap.subtitleYear": "Contributions in the last year",
+  "heatmap.subtitleRecent": "Public activity in the last 90 days",
+  "heatmap.loading": "Loading activity…",
+  "heatmap.error": "Couldn't load contribution activity right now.",
+  "heatmap.less": "Less",
+  "heatmap.more": "More",
+  "heatmap.noTokenHint": "Full-year calendar requires a GITHUB_TOKEN at build time — showing recent public events instead.",
+  "heatmap.day": "{n} contributions on {date}",
+  "heatmap.contributions": "contributions",
+  "heatmap.mon": "Mon",
+  "heatmap.wed": "Wed",
+  "heatmap.fri": "Fri",
+
+  "nav.home": "Home",
+  "nav.about": "About Me",
+  "nav.contact": "Contact",
+  "nav.menu": "Menu",
+  "nav.sidebarAria": "Navigation sidebar",
+  "nav.openMenu": "Open menu",
+  "nav.closeMenu": "Close menu"
 }

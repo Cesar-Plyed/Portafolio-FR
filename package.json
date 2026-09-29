@@ -4,9 +4,10 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run check:i18n && astro build",
     "preview": "astro preview",
     "og": "node scripts/generate-og.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "astro": "astro"
   },
   "dependencies": {

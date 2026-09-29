@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeChangeButton } from '@components/atoms/buttons/ThemeChangeButton';
+import en from '../../locales/en-GB.json';
+import es from '../../locales/es-MX.json';
 
 interface SidebarProps {
   className?: string;
+  /** Page locale — drives nav labels and link prefixes (SSR-correct, no client guessing). */
+  lang?: string;
 }
 
 interface NavItem {
@@ -12,23 +16,15 @@ interface NavItem {
 }
 
 const getNavItems = (langPrefix: string): NavItem[] => {
-  if (langPrefix === '/es-MX') {
-    return [
-      { label: 'Inicio', href: `${langPrefix}/` },
-      { label: 'Acerca de Mi', href: `${langPrefix}/about` },
-      { label: 'Contacto', href: `${langPrefix}/contact` },
-    ];
-  }
-
-  // default en-GB
+  const i18n = langPrefix === '/es-MX' ? es : en;
   return [
-    { label: 'Home', href: `${langPrefix}/` },
-    { label: 'About Me', href: `${langPrefix}/about` },
-    { label: 'Contact', href: `${langPrefix}/contact` },
+    { label: i18n['nav.home'], href: `${langPrefix}/` },
+    { label: i18n['nav.about'], href: `${langPrefix}/about` },
+    { label: i18n['nav.contact'], href: `${langPrefix}/contact` },
   ];
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ className = '', lang = 'en-GB' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const asideRef = useRef<HTMLElement | null>(null);
   const wasOpen = useRef(false);
@@ -100,16 +96,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
     close();
   };
 
-  // derive language prefix from current location (client-side)
-  const [langPrefix, setLangPrefix] = useState('/es-MX');
-
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith('/en-GB')) setLangPrefix('/en-GB');
-    else if (path.startsWith('/es-MX')) setLangPrefix('/es-MX');
-    else setLangPrefix('/es-MX');
-  }, []);
-
+  // language prefix comes from the page locale (correct in SSR HTML too)
+  const langPrefix = `/${lang}`;
+  const i18n = lang === 'es-MX' ? es : en;
   const navItems = getNavItems(langPrefix);
 
   return (
@@ -131,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
         className={`fixed left-0 top-0 z-50 h-full w-64 border-r border-(--color-border) bg-(--color-bg-elevated) transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${className}`}
-        aria-label="Navigation sidebar"
+        aria-label={i18n['nav.sidebarAria']}
         aria-hidden={!isOpen}
         inert={!isOpen}
       >
@@ -139,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
           {/* Header */}
           <div className="border-b border-(--color-border) p-6 dark:border-(--color-dark-border)">
             <h2 className="font-display text-xl font-semibold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
-              Menu
+              {i18n['nav.menu']}
             </h2>
           </div>
 

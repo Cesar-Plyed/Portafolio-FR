@@ -2,23 +2,17 @@
 import ListProjectsClient from "./ListProjectsClient";
 import type { GitHubRepository } from "@typings/github";
 
-//laguage
+//language
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 
 interface Props {
   initialRepos?: GitHubRepository[];
+  lang?: string;
 }
 
-export async function getStaticPaths() {
-  return [{ params: { lang: "en-GB" } }, { params: { lang: "es-MX" } }];
-}
-
-const { lang } = Astro.params;
+const { initialRepos = [], lang = "en-GB" } = Astro.props;
 const i18n = lang === "es-MX" ? es : en;
-const { initialRepos = [] } = Astro.props;
-
-const title2 = i18n.home.title2;
 ---
 
 <div class="w-full">
@@ -26,13 +20,13 @@ const title2 = i18n.home.title2;
     initialRepos.length > 0 ? (
       <section class="space-y-6">
         <h2 class="text-3xl font-bold text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
-          GitHub {title2}
+          {i18n["home.reposHeading"]}
         </h2>
-        <ListProjectsClient client:load initialRepos={initialRepos} />
+        <ListProjectsClient client:load initialRepos={initialRepos} lang={lang} />
       </section>
     ) : (
       <p class="text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
-        No repositories found.
+        {i18n["home.noRepos"]}
       </p>
     )
   }

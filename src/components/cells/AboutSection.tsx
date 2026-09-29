@@ -70,7 +70,7 @@ export const AboutSection = ({
         href={`/${lang}/about`}
         className="mt-6 inline-block text-sm font-medium text-(--color-primary) transition-colors hover:text-(--color-primary-hover) dark:text-(--color-dark-primary) dark:hover:text-(--color-dark-primary-hover)"
       >
-        {i18n.home.readMore || "Read more"} →
+        {i18n["home.readMore"]} →
       </a>
     </div>
   );

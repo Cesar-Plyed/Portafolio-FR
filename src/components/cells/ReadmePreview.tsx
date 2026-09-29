@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fetchReadmeHtml } from "@service/githubService";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
 
 interface ReadmePreviewProps {
   username: string;
@@ -22,23 +24,14 @@ export default function ReadmePreview({
   const containerRef = useRef<HTMLDivElement>(null);
   const fetchedRef = useRef(false);
 
-  const strings = {
-    "en-GB": {
-      title: "README",
-      loading: "Loading README…",
-      empty: "This repository has no README file.",
-      error: "Couldn't load the README. Open it on GitHub instead.",
-      open: "View on GitHub",
-    },
-    "es-MX": {
-      title: "README",
-      loading: "Cargando README…",
-      empty: "Este repositorio no tiene archivo README.",
-      error: "No se pudo cargar el README. Ábrelo directamente en GitHub.",
-      open: "Ver en GitHub",
-    },
+  const i18n = lang === "es-MX" ? es : en;
+  const t = {
+    title: i18n["readme.title"],
+    loading: i18n["readme.loading"],
+    empty: i18n["readme.empty"],
+    error: i18n["readme.error"],
+    open: i18n["readme.open"],
   };
-  const t = strings[lang as keyof typeof strings] || strings["en-GB"];
 
   useEffect(() => {
     if (initialHtml || fetchedRef.current) return;

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { GitBranch, Star, Flame } from "lucide-react";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
 
 interface GithubStatsProps {
   totalRepos: number;
@@ -53,7 +55,6 @@ function useCountUp(target: number, duration = 900) {
 
 type StatItem = {
   label: string;
-  labelEs: string;
   icon: React.ReactNode;
   count: ReturnType<typeof useCountUp>;
   /** When set, the card renders as a link (e.g. to the full contribution heatmap). */
@@ -67,35 +68,30 @@ export const GithubStats = ({
   contributions = null,
   lang = "en-GB",
 }: GithubStatsProps) => {
+  const i18n = lang === "es-MX" ? es : en;
   const repos = useCountUp(totalRepos);
   const stars = useCountUp(totalStars);
   const contrib = useCountUp(contributions ?? 0);
-  const isEs = lang === "es-MX";
 
   const items: StatItem[] = [
     {
-      label: "Public repos",
-      labelEs: "Repositorios",
+      label: i18n["stats.repos"],
       icon: <GitBranch size={16} aria-hidden />,
       count: repos,
     },
     {
-      label: "Total stars",
-      labelEs: "Estrellas",
+      label: i18n["stats.stars"],
       icon: <Star size={16} aria-hidden />,
       count: stars,
     },
     ...(contributions !== null
       ? [
           {
-            label: "Contributions",
-            labelEs: "Contribuciones",
+            label: i18n["stats.contributions"],
             icon: <Flame size={16} aria-hidden />,
             count: contrib,
             href: `/${lang}/about#contributions`,
-            ariaLabel: isEs
-              ? "Ver actividad de contribuciones en la página Acerca de"
-              : "View contribution activity on the About page",
+            ariaLabel: i18n["stats.contributionsAria"],
           } satisfies StatItem,
         ]
       : []),
@@ -120,7 +116,7 @@ export const GithubStats = ({
                 {item.count.value.toLocaleString()}
               </span>
               <span className="text-xs text-(--color-text-muted) dark:text-(--color-dark-text-muted)">
-                {isEs ? item.labelEs : item.label}
+                {item.label}
               </span>
             </div>
           </>

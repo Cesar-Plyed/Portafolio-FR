@@ -1,25 +1,28 @@
 {
-  "home": {
-    "title": "Mi portafolio",
-    "subtitle": "Bienvenido a mi portafolio",
-    "description": "En esta página verás todos mis repositorios de GitHub",
-    "title2": " Repositorios",
-    "favoritesTitle": "Estos son mis repositorios favoritos",
-    "allRepos": "Todos los repositorios",
-    "viewAll": "Ver todos",
-    "readMore": "Leer más"
-  },
+  "home.title": "Mi portafolio",
+  "home.subtitle": "Bienvenido a mi portafolio",
+  "home.description": "Aquí encontrarás todos mis repositorios de GitHub.",
+  "home.reposHeading": "Repositorios de GitHub",
+  "home.favoritesTitle": "Mis repositorios favoritos",
+  "home.viewAll": "Ver todos",
+  "home.readMore": "Leer más",
+  "home.noRepos": "No se encontraron repositorios.",
 
-  "about.title": "Acerca de mi",
-  "about.description": "Desarrollador Full-Stack | Apasionado por los Microservicios y Soluciones Escalables: Soy un Desarrollador Full-Stack enfocado en construir productos digitales eficientes y seguros. Mi mayor logro técnico fue el desarrollo de un Dashboard basado en roles (RBAC) utilizando una arquitectura de microservicios, lo que permitió una mejor gestión de datos y seguridad del sistema.Cuento con experiencia en un stack tecnológico diverso que incluye Java, PHP, C# y JavaScript, trabajando con frameworks como React, Angular y Laravel. Disfruto resolver problemas complejos usando metodologías Ágiles (Scrum) e integrando herramientas de IA para optimizar los flujos de desarrollo. Actualmente busco mi próximo reto como Junior Full-Stack Developer para contribuir en proyectos innovadores y seguir creciendo profesionalmente.",
+  "about.title": "Acerca de mí",
+  "about.description": "Desarrollador Full-Stack | Apasionado por los Microservicios y Soluciones Escalables: Soy un desarrollador Full-Stack enfocado en construir productos digitales eficientes y seguros. Mi mayor logro técnico fue el desarrollo de un dashboard basado en roles (RBAC) utilizando una arquitectura de microservicios, lo que permitió una mejor gestión de datos y seguridad del sistema. Cuento con experiencia en un stack tecnológico diverso que incluye Java, PHP, C# y JavaScript, trabajando con frameworks como React, Angular y Laravel. Disfruto resolver problemas complejos usando metodologías ágiles (Scrum) e integrando herramientas de IA para optimizar los flujos de desarrollo. Actualmente busco mi próximo reto como Junior Full-Stack Developer para contribuir en proyectos innovadores y seguir creciendo profesionalmente.",
   "about.strength.1": "Arquitectura de microservicios y diseño de sistemas escalables",
   "about.strength.2": "Dashboards basados en roles (RBAC) con seguridad sólida",
   "about.strength.3": "Trabajo ágil con Scrum y buenas prácticas de código",
   "about.strength.4": "Flujos de desarrollo asistidos con IA",
 
-  "contact.title": "Puedes contactarme con LikendIn, WhatsApp o un email",
+  "contact.title": "Contacto",
+  "contact.description": "Puedes escribirme por LinkedIn, WhatsApp o correo electrónico.",
 
   "deploy.label": "Ver sitio",
+  "deploy.heading": "Despliegues activos",
+  "deploy.show": "Mostrar despliegues",
+  "deploy.hide": "Ocultar despliegues",
+
   "repo.description": "Descripción",
   "repo.stars": "Estrellas",
   "repo.language": "Tecnología principal",
@@ -28,5 +31,48 @@
   "repo.updated": "Actualizado",
   "repo.github": "Ver en GitHub",
   "repo.noDescription": "Este repositorio no tiene descripción.",
-  "repo.noDeploy": "Este repositorio no tiene un deploy disponible."
+  "repo.noDeploy": "Este repositorio no tiene un despliegue disponible.",
+  "repo.back": "Repositorios",
+
+  "search.placeholder": "Buscar repositorios…",
+  "search.aria": "Buscar repositorios",
+  "search.filterAria": "Filtrar por lenguaje",
+  "search.allLanguages": "Todos los lenguajes",
+  "search.noMatch": "Ningún repositorio coincide con “{query}”.",
+  "search.clear": "Limpiar filtros",
+
+  "favorites.empty": "Aún no hay repositorios favoritos.",
+
+  "stats.repos": "Repositorios públicos",
+  "stats.stars": "Estrellas totales",
+  "stats.contributions": "Contribuciones",
+  "stats.contributionsAria": "Ver la actividad de contribuciones en la página Acerca de mí",
+
+  "readme.title": "README",
+  "readme.loading": "Cargando README…",
+  "readme.empty": "Este repositorio no tiene archivo README.",
+  "readme.error": "No se pudo cargar el README. Ábrelo directamente en GitHub.",
+  "readme.open": "Ver en GitHub",
+
+  "heatmap.title": "Actividad de contribuciones",
+  "heatmap.subtitleYear": "Contribuciones en el último año",
+  "heatmap.subtitleRecent": "Actividad pública en los últimos 90 días",
+  "heatmap.loading": "Cargando actividad…",
+  "heatmap.error": "No se pudo cargar la actividad en este momento.",
+  "heatmap.less": "Menos",
+  "heatmap.more": "Más",
+  "heatmap.noTokenHint": "El calendario completo requiere un GITHUB_TOKEN al compilar — se muestran eventos públicos recientes.",
+  "heatmap.day": "{n} contribuciones el {date}",
+  "heatmap.contributions": "contribuciones",
+  "heatmap.mon": "lun",
+  "heatmap.wed": "mié",
+  "heatmap.fri": "vie",
+
+  "nav.home": "Inicio",
+  "nav.about": "Acerca de mí",
+  "nav.contact": "Contacto",
+  "nav.menu": "Menú",
+  "nav.sidebarAria": "Navegación lateral",
+  "nav.openMenu": "Abrir menú",
+  "nav.closeMenu": "Cerrar menú"
 }

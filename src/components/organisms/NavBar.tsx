@@ -69,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang }) =
 
             {/* Hamburger Button */}
             <div className="flex items-center">
-              <HamburgerButton />
+              <HamburgerButton lang={lang} />
             </div>
           </div>
         </div>
