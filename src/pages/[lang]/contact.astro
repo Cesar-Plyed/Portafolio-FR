@@ -28,6 +28,11 @@ const channels = [
         label: "Email",
         detail: "cesar.plyed@gmail.com",
     },
+    {
+        href: "https://www.facebook.com/profile.php?id=61594686941655",
+        label: "Facebook",
+        detail: "Cesar Castañeda López",
+    },
 ];
 ---
 
@@ -40,7 +45,7 @@ const channels = [
             </p>
         </div>
 
-        <ul class="grid gap-4 sm:grid-cols-3">
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {
                 channels.map((channel, i) => (
                     <li class="animate-entrance entrance-delay" style={`--i: ${i + 1}`}>
@@ -48,7 +53,7 @@ const channels = [
                             href={channel.href}
                             target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
                             rel="noopener noreferrer"
-                            class="group flex h-full flex-col gap-1 rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-(--color-primary)/40 hover:shadow-md dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-primary)/50 focus-ring"
+                            class="group flex h-full flex-col gap-1 rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-dark-primary/50 focus-ring"
                         >
                             <span class="text-sm font-semibold text-(--color-text-primary) transition-colors group-hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:group-hover:text-(--color-dark-primary)">
                                 {channel.label}

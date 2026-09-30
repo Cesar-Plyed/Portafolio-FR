@@ -7,6 +7,11 @@ export interface Props {
 }
 const { title, lang = "en-GB", description } = Astro.props;
 
+import en from "../locales/en-GB.json";
+import es from "../locales/es-MX.json";
+
+const i18n = lang === "es-MX" ? es : en;
+
 import { Sidebar } from "@components/organisms/Sidebar";
 import { Navbar } from "@components/organisms/NavBar";
 import SeoHead from "@components/atoms/SeoHead.astro";
@@ -56,13 +61,29 @@ import "@fontsource/jetbrains-mono/latin-500.css";
         </main>
 
         <footer
-            class="w-screen row-start-3 row-end-4 px-4 py-6  max-h border-(--color-border) dark:border-(--color-dark-border) max-h-24"
+            class="w-full row-start-3 row-end-4 border-t border-(--color-border) px-4 py-4 dark:border-(--color-dark-border)"
         >
-            <p
-                class="text-sm text-center text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
+            <div
+                class="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
             >
-                {title}
-            </p>
+                <p>
+                    © {new Date().getFullYear()} Cesar Castañeda López · {i18n["footer.rights"]}
+                </p>
+                <nav aria-label={i18n["footer.aria"]} class="flex gap-4">
+                    <a
+                        href={`/${lang}/privacy`}
+                        class="font-medium transition-colors hover:text-(--color-primary) dark:hover:text-(--color-dark-primary)"
+                    >
+                        {i18n["footer.privacy"]}
+                    </a>
+                    <a
+                        href={`/${lang}/disclaimer`}
+                        class="font-medium transition-colors hover:text-(--color-primary) dark:hover:text-(--color-dark-primary)"
+                    >
+                        {i18n["footer.disclaimer"]}
+                    </a>
+                </nav>
+            </div>
         </footer>
     </body>
 </html>

@@ -1,0 +1,52 @@
+---
+import MainLayout from "@layouts/main-layout.astro";
+import Title from "@components/atoms/text/title.astro";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
+
+export async function getStaticPaths() {
+    return [{ params: { lang: "en-GB" } }, { params: { lang: "es-MX" } }];
+}
+
+const { lang } = Astro.params;
+const i18n = lang === "es-MX" ? es : en;
+const title = i18n["disclaimer.title"];
+
+// Literal keys keep scripts/check-i18n.mjs usage detection accurate.
+const sections = [
+    { h: i18n["disclaimer.purpose.h"], p: i18n["disclaimer.purpose.p"] },
+    { h: i18n["disclaimer.accuracy.h"], p: i18n["disclaimer.accuracy.p"] },
+    { h: i18n["disclaimer.content.h"], p: i18n["disclaimer.content.p"] },
+    { h: i18n["disclaimer.ai.h"], p: i18n["disclaimer.ai.p"] },
+    { h: i18n["disclaimer.ip.h"], p: i18n["disclaimer.ip.p"] },
+    { h: i18n["disclaimer.license.h"], p: i18n["disclaimer.license.p"] },
+    { h: i18n["disclaimer.law.h"], p: i18n["disclaimer.law.p"] },
+];
+
+const headingClass = "mt-8 text-base font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)";
+const bodyClass = "mt-2 text-base leading-relaxed text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)";
+---
+
+<MainLayout title={title} lang={lang} description={i18n["disclaimer.meta"]}>
+    <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="animate-entrance">
+            <Title class="mb-4">{title}</Title>
+            <p class="mb-2 text-base text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
+                {i18n["disclaimer.meta"]}
+            </p>
+
+            {
+                sections.map((section) => (
+                    <section>
+                        <h2 class={headingClass}>{section.h}</h2>
+                        <p class={bodyClass}>{section.p}</p>
+                    </section>
+                ))
+            }
+
+            <p class="mt-10 border-t border-(--color-border) pt-4 text-sm text-(--color-text-muted) dark:border-(--color-dark-border) dark:text-(--color-dark-text-muted)">
+                {i18n["disclaimer.updated"]}
+            </p>
+        </div>
+    </div>
+</MainLayout>

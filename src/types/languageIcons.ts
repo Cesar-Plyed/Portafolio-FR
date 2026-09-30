@@ -7,7 +7,7 @@ export const languageIcons: Record<string, string> = {
   CSS: "logos:css-3",
   Kotlin: "logos:kotlin",
   C: "logos:c",
-  Cpp: "logos:cpp",
-  Shell: "logos:shell",
+  Cpp: "skill-icons:cpp",
+  Shell: "vscode-icons:file-type-shell",
   JSON: "logos:json",
 };

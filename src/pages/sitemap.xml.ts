@@ -52,6 +52,8 @@ export async function GET(): Promise<Response> {
     (lang: string) => `/${lang}/`,
     (lang: string) => `/${lang}/about/`,
     (lang: string) => `/${lang}/contact/`,
+    (lang: string) => `/${lang}/privacy/`,
+    (lang: string) => `/${lang}/disclaimer/`,
   ];
   for (const page of staticPages) {
     entries.push(urlEntry(page(LANGS[0]), hreflangFor(page)));

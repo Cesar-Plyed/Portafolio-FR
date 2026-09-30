@@ -1,0 +1,54 @@
+---
+import MainLayout from "@layouts/main-layout.astro";
+import Title from "@components/atoms/text/title.astro";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
+
+export async function getStaticPaths() {
+    return [{ params: { lang: "en-GB" } }, { params: { lang: "es-MX" } }];
+}
+
+const { lang } = Astro.params;
+const i18n = lang === "es-MX" ? es : en;
+const title = i18n["privacy.title"];
+
+// Literal keys keep scripts/check-i18n.mjs usage detection accurate.
+const sections = [
+    { h: i18n["privacy.responsible.h"], p: i18n["privacy.responsible.p"] },
+    { h: i18n["privacy.collect.h"], p: i18n["privacy.collect.p"] },
+    { h: i18n["privacy.cookies.h"], p: i18n["privacy.cookies.p"] },
+    { h: i18n["privacy.search.h"], p: i18n["privacy.search.p"] },
+    { h: i18n["privacy.hosting.h"], p: i18n["privacy.hosting.p"] },
+    { h: i18n["privacy.github.h"], p: i18n["privacy.github.p"] },
+    { h: i18n["privacy.ai.h"], p: i18n["privacy.ai.p"] },
+    { h: i18n["privacy.rights.h"], p: i18n["privacy.rights.p"] },
+    { h: i18n["privacy.changes.h"], p: i18n["privacy.changes.p"] },
+];
+
+const headingClass = "mt-8 text-base font-semibold uppercase tracking-wide text-(--color-text-muted) dark:text-(--color-dark-text-muted)";
+const bodyClass = "mt-2 text-base leading-relaxed text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)";
+---
+
+<MainLayout title={title} lang={lang} description={i18n["privacy.meta"]}>
+    <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="animate-entrance">
+            <Title class="mb-4">{title}</Title>
+            <p class="mb-2 text-base text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
+                {i18n["privacy.meta"]}
+            </p>
+
+            {
+                sections.map((section) => (
+                    <section>
+                        <h2 class={headingClass}>{section.h}</h2>
+                        <p class={bodyClass}>{section.p}</p>
+                    </section>
+                ))
+            }
+
+            <p class="mt-10 border-t border-(--color-border) pt-4 text-sm text-(--color-text-muted) dark:border-(--color-dark-border) dark:text-(--color-dark-text-muted)">
+                {i18n["privacy.updated"]}
+            </p>
+        </div>
+    </div>
+</MainLayout>

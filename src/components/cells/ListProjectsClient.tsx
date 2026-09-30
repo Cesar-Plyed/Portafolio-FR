@@ -39,13 +39,14 @@ export default function ListProjectsClient({
       window.removeEventListener("repos-updated", handler as EventListener);
   }, []);
 
-  // Keep the URL shareable without reloading (replaceState keeps history clean)
+  // Keep the URL shareable without reloading (replaceState keeps history clean).
+  // Strict privacy mode: only the language filter is reflected in the URL —
+  // search terms stay in component state and never reach history/server logs.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (language !== "all") params.set("lang", language);
     else params.delete("lang");
-    if (query.trim()) params.set("q", query.trim());
-    else params.delete("q");
+    params.delete("q");
     const search = params.toString();
     const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
     window.history.replaceState(null, "", next);

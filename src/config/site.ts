@@ -22,6 +22,7 @@ export const PERSON = {
   sameAs: [
     "https://github.com/Cesar-Plyed",
     "https://www.linkedin.com/in/cesar-casta%C3%B1eda-l%C3%B3pez-24053b363/",
+    "https://www.facebook.com/profile.php?id=61594686941655",
   ],
   knowsAbout: [
     "Microservices",

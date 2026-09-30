@@ -1,9 +1,8 @@
 import { Star, ExternalLink } from "lucide-react";
 import SecondaryButton from "../buttons/SecondaryButton";
 import detectLanguage from "@shared/languageDetector";
-import { Icon } from "@iconify/react";
-import { languageIcons } from "@typings/languageIcons";
 import type { GitHubRepository } from "@typings/github";
+import languageIconSvgs from "../../../data/languageIcons.json";
 import en from "../../../locales/en-GB.json";
 import es from "../../../locales/es-MX.json";
 
@@ -23,9 +22,11 @@ export default function ProjectCard({
   lang = "en-GB",
 }: ProjectCardProps) {
   const i18n = lang === "es-MX" ? es : en;
-  const languageIconList = repo.language
-    ? [languageIcons[repo.language]].filter(Boolean)
-    : [];
+  // Inline SVG fetched once by scripts/fetch-icons.mjs — zero runtime requests
+  // (previously Iconify's API called home with the visitor's IP on every list).
+  const iconSvg = repo.language
+    ? languageIconSvgs[repo.language as keyof typeof languageIconSvgs]
+    : undefined;
 
   return (
     <article
@@ -81,17 +82,15 @@ export default function ProjectCard({
           />
           <span className="font-medium tabular-nums">{repo.stargazers_count}</span>
 
-          {/* Language Icons */}
+          {/* Language icon (local inline SVG) */}
           <div className="ml-3 flex gap-2">
-            {languageIconList.map((icon) => (
-              <Icon
-                key={icon}
-                icon={icon}
-                width="22"
-                height="22"
-                className="transition-transform duration-300 hover:scale-125 hover:rotate-3 dark:brightness-90 dark:contrast-125"
+            {iconSvg && (
+              <span
+                aria-hidden="true"
+                className="inline-flex h-[22px] w-[22px] transition-transform duration-300 hover:scale-125 hover:rotate-3 dark:brightness-90 dark:contrast-125 [&>svg]:h-full [&>svg]:w-full"
+                dangerouslySetInnerHTML={{ __html: iconSvg }}
               />
-            ))}
+            )}
           </div>
         </div>
       </div>
