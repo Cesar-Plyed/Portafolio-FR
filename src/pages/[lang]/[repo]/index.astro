@@ -47,9 +47,16 @@ const i18n =
     ? (await import("../../../locales/es-MX.json")).default
     : (await import("../../../locales/en-GB.json")).default;
 const deployment = await fetchLatestDeploymentStatus("Cesar-Plyed", repo);
-const deploymentUrl =
-  deployment && !(deployment instanceof Error)
-    ? deployment.environment_url || deployment.target_url
+// "Visit site" must open the published page the owner declared on GitHub
+// (repo.homepage). Vercel's environment_url/target_url point at internal
+// deployment-hash URLs or the Vercel dashboard, not the live site.
+const homepage = (repoData.homepage ?? "").trim();
+const deploymentUrl = homepage
+  ? homepage.startsWith("http")
+    ? homepage
+    : `https://${homepage}`
+  : deployment && !(deployment instanceof Error)
+    ? deployment.environment_url || null
     : null;
 
 const updatedLabel = repoData.updated_at

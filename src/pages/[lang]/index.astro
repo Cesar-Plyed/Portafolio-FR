@@ -45,8 +45,19 @@ const deploymentResults = await Promise.all(
     );
     if (!deployment || deployment instanceof Error) return null;
 
+    // "Visit site" opens the published page (repo.homepage) — GitHub's
+    // environment_url for Vercel is an internal deployment-hash URL (or empty),
+    // which is not the page actually published.
+    const homepage = (repo.homepage ?? "").trim();
+    const visitUrl = homepage
+      ? homepage.startsWith("http")
+        ? homepage
+        : `https://${homepage}`
+      : deployment.environment_url || "";
+
     return {
       ...deployment,
+      environment_url: visitUrl,
       repository_url: deployment.repository_url || repo.html_url,
       repository_name: repo.name,
     };
