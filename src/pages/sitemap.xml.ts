@@ -50,8 +50,6 @@ export async function GET(): Promise<Response> {
   // Static pages, with hreflang alternates
   const staticPages = [
     (lang: string) => `/${lang}/`,
-    (lang: string) => `/${lang}/about/`,
-    (lang: string) => `/${lang}/contact/`,
     (lang: string) => `/${lang}/privacy/`,
     (lang: string) => `/${lang}/disclaimer/`,
   ];

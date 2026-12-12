@@ -3,40 +3,58 @@
 /* Custom dark mode variant */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design Tokens — Minimalist Tech Portfolio */
+/* Design Tokens — Modern Blueprint sheet language */
 @theme inline {
-  /* Color Palette — Light (soft, muted — no stark white) */
-  --color-bg: #F5F6F8;
-  --color-bg-elevated: #FDFDFE;
-  --color-bg-muted: #ECEEF1;
-  --color-border: #DEE1E6;
-  --color-border-strong: #CBD0D8;
+  /* Modern Graphite + Electric Indigo palette */
+  --color-paper: #F4F5F8;
+  --color-sheet: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-line: #CBD5E1;
+  --color-cobalt: #4F46E5;
+  --color-alert: #E11D48;
+  --color-muted: #475569;
 
-  --color-text-primary: #1D2939;
-  --color-text-secondary: #475467;
-  --color-text-muted: #5F6B7F;
+  /* Dark palette — Deep Obsidian Zinc + Luminous Indigo */
+  --color-dark-paper: #09090B;
+  --color-dark-sheet: #121318;
+  --color-dark-ink: #F4F4F5;
+  --color-dark-line: #27272A;
+  --color-dark-cobalt: #818CF8;
+  --color-dark-alert: #FB7185;
+  --color-dark-muted: #A1A1AA;
 
-  --color-primary: #1A56DB;
-  --color-primary-hover: #1748C4;
-  --color-primary-light: #EFF4FF;
-  --color-accent: #0096D6;
-  --color-success: #027A48;
-  --color-warning: #B54708;
-  --color-error: #B42318;
+  /* Semantic aliases onto the drawing palette */
+  --color-bg: var(--color-paper);
+  --color-bg-elevated: var(--color-sheet);
+  --color-bg-muted: var(--color-paper);
+  --color-border: var(--color-line);
+  --color-border-strong: var(--color-line);
 
-  /* Dark palette (rich navy, not pure black) */
-  --color-dark-bg: #0C1116;
-  --color-dark-surface: #131A22;
-  --color-dark-surface-elevated: #1A222D;
-  --color-dark-border: #24303C;
-  --color-dark-border-strong: #2D3A47;
-  --color-dark-text-primary: #F2F4F7;
-  --color-dark-text-secondary: #D0D5DD;
-  --color-dark-text-muted: #8D9BA8;
-  --color-dark-primary: #4A8BFF;
-  --color-dark-primary-hover: #6B9EFF;
-  --color-dark-primary-light: #1A2E4A;
-  --color-dark-accent: #22D3EE;
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-muted);
+  --color-text-muted: var(--color-muted);
+
+  --color-primary: var(--color-cobalt);
+  --color-primary-hover: #4338CA;
+  --color-primary-light: #EEF2FF;
+  --color-accent: var(--color-cobalt);
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-error: var(--color-alert);
+
+  /* Dark semantic aliases */
+  --color-dark-bg: var(--color-dark-paper);
+  --color-dark-surface: var(--color-dark-sheet);
+  --color-dark-surface-elevated: var(--color-dark-sheet);
+  --color-dark-border: var(--color-dark-line);
+  --color-dark-border-strong: var(--color-dark-line);
+  --color-dark-text-primary: var(--color-dark-ink);
+  --color-dark-text-secondary: var(--color-dark-muted);
+  --color-dark-text-muted: var(--color-dark-muted);
+  --color-dark-primary: var(--color-dark-cobalt);
+  --color-dark-primary-hover: #A5B4FC;
+  --color-dark-primary-light: #1E1B4B;
+  --color-dark-accent: var(--color-dark-cobalt);
 
   /* Backwards-compatible aliases used across existing components */
   --color-neutral-50: #F5F6F8;
@@ -51,8 +69,8 @@
   --color-neutral-900: #101828;
   --color-neutral-950: #0A0F14;
 
-  --color-accent-ice: #AFDBF5;
-  --color-accent-ice-dark: #6FBFED;
+  --color-accent-ice: #C7D2FE;
+  --color-accent-ice-dark: #6366F1;
 
   /* Typography */
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
@@ -88,7 +106,7 @@
   --shadow-md: 0 4px 12px -1px rgb(0 0 0 / 0.07);
   --shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.08);
   --shadow-xl: 0 24px 48px -8px rgb(0 0 0 / 0.1);
-  --shadow-glow: 0 0 0 3px rgb(26 86 219 / 0.15);
+  --shadow-glow: 0 0 0 3px rgb(79 70 229 / 0.16);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -157,11 +175,11 @@
 
   /* Selection color */
   ::selection {
-    background-color: rgb(26 86 219 / 0.18);
+    background-color: rgb(79 70 229 / 0.18);
     color: inherit;
   }
   .dark ::selection {
-    background-color: rgb(74 139 255 / 0.25);
+    background-color: rgb(129 140 248 / 0.25);
   }
 }
 
@@ -233,6 +251,59 @@
 /* Count-up helper (used by stats) */
 @utility tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Drawing-sheet utilities */
+@utility blueprint-grid {
+  --blueprint-grid-line: color-mix(in srgb, var(--color-line) 35%, transparent);
+
+  background-image:
+    repeating-linear-gradient(to right, var(--blueprint-grid-line) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, var(--blueprint-grid-line) 0 1px, transparent 1px 24px);
+
+  .dark & {
+    --blueprint-grid-line: color-mix(in srgb, var(--color-dark-line) 70%, transparent);
+  }
+}
+
+@utility sheet-rule {
+  border: 1px solid var(--color-line);
+
+  .dark & {
+    border-color: var(--color-dark-line);
+  }
+}
+
+@utility reg-mark {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--color-ink);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 0;
+    left: 0;
+    border-width: 1px 0 0 1px;
+  }
+
+  &::after {
+    right: 0;
+    bottom: 0;
+    border-width: 0 1px 1px 0;
+  }
+
+  .dark &::before,
+  .dark &::after {
+    border-color: var(--color-dark-ink);
+  }
 }
 
 /* Reduced motion — respect user preference */

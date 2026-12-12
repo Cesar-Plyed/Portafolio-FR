@@ -1,6 +1,5 @@
+import { useId } from "react";
 import { Star, ExternalLink } from "lucide-react";
-import SecondaryButton from "../buttons/SecondaryButton";
-import detectLanguage from "@shared/languageDetector";
 import type { GitHubRepository } from "@typings/github";
 import languageIconSvgs from "../../../data/languageIcons.json";
 import en from "../../../locales/en-GB.json";
@@ -9,19 +8,19 @@ import es from "../../../locales/es-MX.json";
 interface ProjectCardProps {
   repo: GitHubRepository;
   className?: string;
-  /** Entrance stagger index (set by parent list). */
+  /** Entrance stagger index (set by parent list). Kept for API compatibility. */
   index?: number;
-  /** Current locale — drives fallback strings. */
+  /** Current locale — drives link target, accessible name and fallback strings. */
   lang?: string;
 }
 
 export default function ProjectCard({
   repo,
   className,
-  index,
   lang = "en-GB",
 }: ProjectCardProps) {
   const i18n = lang === "es-MX" ? es : en;
+  const languageTooltipId = useId();
   // Inline SVG fetched once by scripts/fetch-icons.mjs — zero runtime requests
   // (previously Iconify's API called home with the visitor's IP on every list).
   const iconSvg = repo.language
@@ -30,34 +29,27 @@ export default function ProjectCard({
 
   return (
     <article
-      className={`${className ?? ""} group relative flex h-full min-h-56 min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-6 transition-all duration-300 hover:-translate-y-1 hover:border-(--color-primary)/40 hover:shadow-lg animate-entrance dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-primary)/50`}
-      style={index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined}
+      className={`${className ?? ""} sheet-rule relative flex h-full min-h-56 min-w-0 flex-col gap-4 overflow-hidden rounded-lg bg-(--color-bg-elevated) p-6 transition-colors duration-200 hover:border-(--color-cobalt) hover:bg-(--color-paper) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-cobalt) dark:hover:bg-(--color-dark-paper)`}
     >
       {/* Header */}
       <div className="flex min-w-0 items-start justify-between gap-3">
-        <SecondaryButton
-          className="min-w-0 flex-1 overflow-hidden"
-          onClick={() => {
-            try {
-              const lang =
-                typeof window !== "undefined" ? detectLanguage() : "en-GB";
-              document.location.href = `/${lang}/${repo.name}`;
-            } catch (e) {
-              document.location.href = `/en-GB/${repo.name}`;
-            }
-          }}
-        >
-          <h3 className="min-w-0 truncate py-0 text-xl font-semibold text-(--color-text-primary) transition-colors duration-200 group-hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:group-hover:text-(--color-dark-primary)">
-            {repo.name}
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <h3>
+            <a
+              href={`/${lang}/${repo.name}`}
+              className="focus-ring block min-w-0 truncate text-xl font-semibold text-(--color-text-primary) transition-colors duration-200 hover:text-(--color-cobalt) dark:text-(--color-dark-text-primary) dark:hover:text-(--color-dark-cobalt)"
+            >
+              {repo.name}
+            </a>
           </h3>
-        </SecondaryButton>
+        </div>
 
         {/* Direct anchor (no button wrapper): valid nesting + ≥24×24 tap target */}
         <a
           href={repo.html_url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Open ${repo.name} on GitHub`}
+          aria-label={i18n["repo.openAria"].replace("{name}", repo.name)}
           className="shrink-0 rounded-md p-2 text-(--color-text-muted) transition-all duration-200 hover:text-(--color-primary) hover:bg-(--color-bg-muted) focus-ring dark:text-(--color-dark-text-muted) dark:hover:bg-(--color-dark-surface-elevated) dark:hover:text-(--color-dark-primary)"
         >
           <ExternalLink style={{ width: "18px", height: "18px" }} />
@@ -73,6 +65,7 @@ export default function ProjectCard({
       <div className="flex items-center gap-2 border-t border-(--color-border) pt-2 dark:border-(--color-dark-border)">
         <div className="flex items-center gap-1.5 text-sm text-(--color-text-secondary) dark:text-(--color-dark-text-secondary)">
           <Star
+            aria-hidden="true"
             style={{
               width: "16px",
               height: "16px",
@@ -82,16 +75,28 @@ export default function ProjectCard({
           />
           <span className="font-medium tabular-nums">{repo.stargazers_count}</span>
 
-          {/* Language icon (local inline SVG) */}
-          <div className="ml-3 flex gap-2">
-            {iconSvg && (
-              <span
-                aria-hidden="true"
-                className="inline-flex h-[22px] w-[22px] transition-transform duration-300 hover:scale-125 hover:rotate-3 dark:brightness-90 dark:contrast-125 [&>svg]:h-full [&>svg]:w-full"
-                dangerouslySetInnerHTML={{ __html: iconSvg }}
-              />
-            )}
-          </div>
+          {/* Language icon (local inline SVG with contrasting badge background) */}
+          {iconSvg && (
+            <div className="ml-3 flex items-center gap-2">
+              <span className="group relative inline-flex">
+                <span
+                  id={languageTooltipId}
+                  role="tooltip"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[180px] -translate-x-1/2 border border-(--color-line) bg-(--color-ink) px-2 py-1 text-[11px] leading-snug text-(--color-sheet) opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:border-(--color-dark-line) dark:bg-(--color-dark-ink) dark:text-(--color-dark-paper)"
+                >
+                  {repo.language}
+                </span>
+                <span
+                  role="img"
+                  tabIndex={0}
+                  aria-label={repo.language ?? ""}
+                  aria-describedby={languageTooltipId}
+                  className="focus-ring inline-flex h-8 w-8 items-center justify-center border border-(--color-line) bg-slate-100 p-1.5 dark:border-(--color-dark-line) dark:bg-slate-200 [&>svg]:h-full [&>svg]:w-full"
+                  dangerouslySetInnerHTML={{ __html: iconSvg }}
+                />
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </article>

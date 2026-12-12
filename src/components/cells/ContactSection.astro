@@ -1,0 +1,43 @@
+---
+import { CONTACT_CHANNELS } from "../../data/contactChannels";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = "en-GB" } = Astro.props;
+const i18n = lang === "es-MX" ? es : en;
+---
+
+<div>
+  <h2 class="text-2xl font-semibold text-(--color-ink) dark:text-(--color-dark-ink)">
+    {i18n["contact.title"]}
+  </h2>
+  <p class="mt-2 mb-6 max-w-prose text-base leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted)">
+    {i18n["contact.description"]}
+  </p>
+
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      CONTACT_CHANNELS.map((channel) => (
+        <li>
+          <a
+            href={channel.href}
+            target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
+            rel="noopener noreferrer"
+            class="sheet-rule focus-ring group flex h-full min-h-28 flex-col justify-between gap-4 bg-(--color-bg-elevated) p-4 transition-colors duration-200 hover:border-(--color-cobalt) hover:bg-(--color-paper) sm:p-5 dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-cobalt) dark:hover:bg-(--color-dark-paper)"
+          >
+            <span class="font-display text-base font-semibold text-(--color-ink) transition-colors group-hover:text-(--color-cobalt) dark:text-(--color-dark-ink) dark:group-hover:text-(--color-dark-cobalt)">
+              {channel.label}
+            </span>
+            <span class="break-all border-t border-(--color-line) pt-3 font-mono text-xs leading-relaxed text-(--color-muted) dark:border-(--color-dark-line) dark:text-(--color-dark-muted)">
+              {channel.detail}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

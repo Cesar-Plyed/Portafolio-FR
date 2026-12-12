@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 
+const THEME_CHANGE_EVENT = "theme-change";
+
 export const ThemeChangeButton = () => {
   const [isDark, setIsDark] = useState(false);
 
@@ -17,6 +19,15 @@ export const ThemeChangeButton = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+
+    window.addEventListener(THEME_CHANGE_EVENT, syncTheme);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
+  }, []);
+
   const toggleTheme = () => {
     const next = !document.documentElement.classList.contains("dark");
     if (next) document.documentElement.classList.add("dark");
@@ -27,11 +38,12 @@ export const ThemeChangeButton = () => {
       // ignore
     }
     setIsDark(next);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
   return (
     <button
-      id="theme-toggle"
+      type="button"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Light mode" : "Dark mode"}
       className="group inline-flex items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-bg-muted) px-3 py-2 text-sm font-medium text-(--color-text-secondary) transition-all duration-300 hover:border-(--color-primary) hover:text-(--color-primary) active:scale-[0.97] dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)"

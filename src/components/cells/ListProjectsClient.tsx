@@ -17,40 +17,7 @@ export default function ListProjectsClient({
   const [repos, setRepos] = useState<GitHubRepository[]>(initialRepos || []);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState<string>("all");
-
-  // Restore filters from the URL (?lang=…&q=…#repositories deep links)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const lang = params.get("lang");
-    const q = params.get("q");
-    if (lang) setLanguage(lang);
-    if (q) setQuery(q);
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: any) => {
-      if (e?.detail) {
-        setRepos(Array.isArray(e.detail) ? e.detail : []);
-      }
-    };
-
-    window.addEventListener("repos-updated", handler as EventListener);
-    return () =>
-      window.removeEventListener("repos-updated", handler as EventListener);
-  }, []);
-
-  // Keep the URL shareable without reloading (replaceState keeps history clean).
-  // Strict privacy mode: only the language filter is reflected in the URL —
-  // search terms stay in component state and never reach history/server logs.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (language !== "all") params.set("lang", language);
-    else params.delete("lang");
-    params.delete("q");
-    const search = params.toString();
-    const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
-    window.history.replaceState(null, "", next);
-  }, [language, query]);
+  const [filtersRestored, setFiltersRestored] = useState(false);
 
   // Unique languages across repos
   const languages = useMemo(
@@ -62,6 +29,54 @@ export default function ListProjectsClient({
       ).sort(),
     [repos],
   );
+
+  // Restore filters from the URL (?lang=…&q=…#repositories deep links)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get("lang");
+    const q = params.get("q");
+    if (urlLang && (urlLang === "all" || languages.includes(urlLang))) {
+      setLanguage(urlLang);
+    }
+    if (q) setQuery(q);
+    setFiltersRestored(true);
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: any) => {
+      if (e?.detail) {
+        setRepos(Array.isArray(e.detail) ? e.detail : []);
+      }
+    };
+
+    const handleFilter = (e: Event) => {
+      const langParam = (e as CustomEvent<{ language?: string }>).detail?.language;
+      if (langParam && (langParam === "all" || languages.includes(langParam))) {
+        setLanguage(langParam);
+      }
+    };
+
+    window.addEventListener("repos-updated", handler as EventListener);
+    window.addEventListener("repos-filter", handleFilter);
+    return () => {
+      window.removeEventListener("repos-updated", handler as EventListener);
+      window.removeEventListener("repos-filter", handleFilter);
+    };
+  }, [languages]);
+
+  // Keep the URL shareable without reloading (replaceState keeps history clean).
+  // Strict privacy mode: only the language filter is reflected in the URL —
+  // search terms stay in component state and never reach history/server logs.
+  useEffect(() => {
+    if (!filtersRestored) return;
+    const params = new URLSearchParams(window.location.search);
+    if (language !== "all") params.set("lang", language);
+    else params.delete("lang");
+    params.delete("q");
+    const search = params.toString();
+    const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", next);
+  }, [language, query, filtersRestored]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -101,6 +116,10 @@ export default function ListProjectsClient({
           ))}
         </select>
       </div>
+
+      <p role="status" className="sr-only">
+        {i18n["search.status"].replace("{n}", String(filtered.length))}
+      </p>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-(--color-border) p-10 text-center dark:border-(--color-dark-border)">

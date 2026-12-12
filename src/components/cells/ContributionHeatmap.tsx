@@ -15,10 +15,10 @@ type Status = "ready" | "loading" | "error";
 
 const LEVEL_COLORS = [
   "bg-(--color-bg-muted) dark:bg-(--color-dark-surface-elevated)",
-  "bg-blue-200 dark:bg-blue-950",
-  "bg-blue-400 dark:bg-blue-800",
-  "bg-blue-600 dark:bg-blue-600",
-  "bg-blue-700 dark:bg-blue-400",
+  "bg-indigo-200 dark:bg-indigo-950",
+  "bg-indigo-400 dark:bg-indigo-800",
+  "bg-indigo-600 dark:bg-indigo-600",
+  "bg-indigo-700 dark:bg-indigo-400",
 ];
 
 const WEEKDAY_INDEXES: ("heatmap.mon" | "heatmap.wed" | "heatmap.fri")[] = [
@@ -26,6 +26,21 @@ const WEEKDAY_INDEXES: ("heatmap.mon" | "heatmap.wed" | "heatmap.fri")[] = [
   "heatmap.wed",
   "heatmap.fri",
 ];
+
+const MONTH_KEYS = [
+  "heatmap.month.01",
+  "heatmap.month.02",
+  "heatmap.month.03",
+  "heatmap.month.04",
+  "heatmap.month.05",
+  "heatmap.month.06",
+  "heatmap.month.07",
+  "heatmap.month.08",
+  "heatmap.month.09",
+  "heatmap.month.10",
+  "heatmap.month.11",
+  "heatmap.month.12",
+] as const;
 
 function buildWeeks(days: ContributionDay[]): ContributionDay[][] {
   if (days.length === 0) return [];
@@ -119,20 +134,17 @@ export default function ContributionHeatmap({
         if (i - lastLabelIndex < 2) return;
         labels.push({
           index: i,
-          label: new Date(firstDay.date + "T00:00:00Z").toLocaleString(
-            lang === "es-MX" ? "es-MX" : "en-GB",
-            { month: "short", timeZone: "UTC" },
-          ),
+          label: i18n[MONTH_KEYS[month]],
         });
         lastLabelIndex = i;
       }
     });
     return labels;
-  }, [weeks, lang]);
+  }, [weeks, i18n]);
 
   return (
     <section
-      className="animate-entrance rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-6 shadow-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)"
+      className="border border-(--color-line) bg-(--color-bg) p-5 dark:border-(--color-dark-line) dark:bg-(--color-dark-bg)"
       aria-label={t.title}
     >
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">

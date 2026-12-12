@@ -7,7 +7,7 @@ import {
   fetchRepositories,
   hasGitHubToken,
 } from "../../../services/githubService";
-import type { GitHubRepository } from "@typings/github";
+import type { GitHubDeploymentStatus, GitHubRepository } from "@typings/github";
 
 export async function getStaticPaths() {
   const repos = await fetchRepositories("Cesar-Plyed");
@@ -17,15 +17,20 @@ export async function getStaticPaths() {
     return [];
   }
 
-  // Pre-render READMEs at build time when a token is available, to avoid
-  // burning the (small) unauthenticated rate limit. Without a token the
-  // ReadmePreview island lazily fetches client-side instead.
+  // Pre-render READMEs and fetch deployment statuses once per repo at build
+  // time when a token is available, avoiding both unauthenticated rate-limit
+  // churn and duplicate requests across locales.
   const readmes = new Map<string, string | null>();
+  const deployments = new Map<string, GitHubDeploymentStatus | null>();
   if (hasGitHubToken()) {
     await Promise.all(
       repos.map(async (repo: GitHubRepository) => {
-        const html = await fetchReadmeHtml("Cesar-Plyed", repo.name);
+        const [html, dep] = await Promise.all([
+          fetchReadmeHtml("Cesar-Plyed", repo.name),
+          fetchLatestDeploymentStatus("Cesar-Plyed", repo.name),
+        ]);
         readmes.set(repo.name, html instanceof Error ? null : html);
+        deployments.set(repo.name, dep instanceof Error ? null : dep);
       }),
     );
   }
@@ -35,18 +40,21 @@ export async function getStaticPaths() {
   return langs.flatMap((lang) =>
     repos.map((repo: GitHubRepository) => ({
       params: { lang, repo: repo.name },
-      props: { repo, readmeHtml: readmes.get(repo.name) ?? null },
+      props: {
+        repo,
+        readmeHtml: readmes.get(repo.name) ?? null,
+        deployment: deployments.get(repo.name) ?? null,
+      },
     })),
   );
 }
 
 const { lang, repo } = Astro.params;
-const { repo: repoData, readmeHtml = null } = Astro.props;
+const { repo: repoData, readmeHtml = null, deployment = null } = Astro.props;
 const i18n =
   lang === "es-MX"
     ? (await import("../../../locales/es-MX.json")).default
     : (await import("../../../locales/en-GB.json")).default;
-const deployment = await fetchLatestDeploymentStatus("Cesar-Plyed", repo);
 // "Visit site" must open the published page the owner declared on GitHub
 // (repo.homepage). Vercel's environment_url/target_url point at internal
 // deployment-hash URLs or the Vercel dashboard, not the live site.

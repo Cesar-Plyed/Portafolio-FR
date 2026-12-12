@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeChangeButton } from '@components/atoms/buttons/ThemeChangeButton';
+import { navigateToSection, type NavSectionId } from '@shared/sectionNavigation';
 import en from '../../locales/en-GB.json';
 import es from '../../locales/es-MX.json';
 
@@ -11,16 +12,16 @@ interface SidebarProps {
 
 interface NavItem {
   label: string;
-  href: string;
-  icon?: string;
+  sectionId: NavSectionId;
 }
 
-const getNavItems = (langPrefix: string): NavItem[] => {
-  const i18n = langPrefix === '/es-MX' ? es : en;
+const getNavItems = (lang: string): NavItem[] => {
+  const i18n = lang === 'es-MX' ? es : en;
   return [
-    { label: i18n['nav.home'], href: `${langPrefix}/` },
-    { label: i18n['nav.about'], href: `${langPrefix}/about` },
-    { label: i18n['nav.contact'], href: `${langPrefix}/contact` },
+    { label: i18n['nav.home'], sectionId: 'top' },
+    { label: i18n['nav.about'], sectionId: 'profile' },
+    { label: i18n['nav.projects'], sectionId: 'projects' },
+    { label: i18n['nav.contact'], sectionId: 'contact' },
   ];
 };
 
@@ -48,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '', lang = 'en-GB'
     if (isOpen) {
       wasOpen.current = true;
       requestAnimationFrame(() => {
-        asideRef.current?.querySelector<HTMLElement>('a')?.focus();
+        asideRef.current?.querySelector<HTMLElement>('button, a')?.focus();
       });
     } else if (wasOpen.current) {
       wasOpen.current = false;
@@ -86,9 +87,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '', lang = 'en-GB'
     }
   };
 
-  // Close sidebar when clicking on a link
-  const handleLinkClick = () => {
+  // Close sidebar and navigate without adding #hash to the URL
+  const handleSectionClick = (sectionId: NavSectionId) => {
     close();
+    navigateToSection(lang, sectionId);
   };
 
   // Close sidebar when clicking overlay
@@ -96,10 +98,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '', lang = 'en-GB'
     close();
   };
 
-  // language prefix comes from the page locale (correct in SSR HTML too)
-  const langPrefix = `/${lang}`;
   const i18n = lang === 'es-MX' ? es : en;
-  const navItems = getNavItems(langPrefix);
+  const navItems = getNavItems(lang);
 
   return (
     <>
@@ -137,17 +137,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '', lang = 'en-GB'
             <ul className="list-none space-y-1">
               {navItems.map((item, i) => (
                 <li
-                  key={item.href}
-                  className="cursor-pointer rounded-md px-3 py-2.5 text-(--color-text-secondary) transition-all duration-200 hover:bg-(--color-bg-muted) hover:text-(--color-text-primary) dark:text-(--color-dark-text-secondary) dark:hover:bg-(--color-dark-surface-elevated) dark:hover:text-(--color-dark-text-primary) animate-entrance entrance-delay"
+                  key={item.sectionId}
+                  className="rounded-md text-(--color-text-secondary) transition-all duration-200 hover:bg-(--color-bg-muted) hover:text-(--color-text-primary) dark:text-(--color-dark-text-secondary) dark:hover:bg-(--color-dark-surface-elevated) dark:hover:text-(--color-dark-text-primary) animate-entrance entrance-delay"
                   style={{ '--i': i } as React.CSSProperties}
                 >
-                  <a
-                    href={item.href}
-                    onClick={handleLinkClick}
-                    className="flex items-center gap-3 font-medium focus-ring"
+                  <button
+                    type="button"
+                    onClick={() => handleSectionClick(item.sectionId)}
+                    className="flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left font-medium focus-ring"
                   >
                     <span>{item.label}</span>
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { GitBranch, Star, Flame } from "lucide-react";
+import { navigateToSection } from "@shared/sectionNavigation";
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 
@@ -10,6 +11,8 @@ interface GithubStatsProps {
   contributions?: number | null;
   /** Current locale — drives stat labels and the heatmap deep-link. */
   lang?: string;
+  /** "cards" keeps the original dashboard markup; "readout" is a mono title-block row. */
+  variant?: "cards" | "readout";
 }
 
 /** Animate a number from 0 to target when the element scrolls into view. */
@@ -57,8 +60,9 @@ type StatItem = {
   label: string;
   icon: React.ReactNode;
   count: ReturnType<typeof useCountUp>;
-  /** When set, the card renders as a link (e.g. to the full contribution heatmap). */
+  /** When set, the card renders as a link/action to a page section. */
   href?: string;
+  sectionId?: string;
   ariaLabel?: string;
 };
 
@@ -67,6 +71,7 @@ export const GithubStats = ({
   totalStars,
   contributions = null,
   lang = "en-GB",
+  variant = "cards",
 }: GithubStatsProps) => {
   const i18n = lang === "es-MX" ? es : en;
   const repos = useCountUp(totalRepos);
@@ -90,12 +95,60 @@ export const GithubStats = ({
             label: i18n["stats.contributions"],
             icon: <Flame size={16} aria-hidden />,
             count: contrib,
-            href: `/${lang}/about#contributions`,
+            href: `/${lang}/`,
+            sectionId: "contributions",
             ariaLabel: i18n["stats.contributionsAria"],
           } satisfies StatItem,
         ]
       : []),
   ];
+
+  // Readout: one borderless mono row for the drawing's title block.
+  // No icons, no transforms, no rounded corners, no shadows.
+  if (variant === "readout") {
+    const readoutBody = (item: StatItem) => (
+      <>
+        <span ref={item.count.ref} className="tabular-nums">
+          {item.count.value.toLocaleString()}
+        </span>
+        <span className="ml-1.5 text-xs text-(--color-muted) dark:text-(--color-dark-muted)">
+          {item.label}
+        </span>
+      </>
+    );
+
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-(--color-ink) dark:text-(--color-dark-ink)">
+        {items.map((item, index) => (
+          <React.Fragment key={item.label}>
+            {index > 0 && (
+              <span
+                aria-hidden="true"
+                className="h-3 w-px shrink-0 bg-(--color-line) dark:bg-(--color-dark-line)"
+              />
+            )}
+            {item.href ? (
+              <a
+                href={item.href}
+                onClick={(e) => {
+                  if (item.sectionId) {
+                    e.preventDefault();
+                    navigateToSection(lang, item.sectionId);
+                  }
+                }}
+                aria-label={item.ariaLabel}
+                className="underline underline-offset-2 hover:text-(--color-cobalt) dark:hover:text-(--color-dark-cobalt)"
+              >
+                {readoutBody(item)}
+              </a>
+            ) : (
+              <span>{readoutBody(item)}</span>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
 
   const cardClasses =
     "flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-bg-elevated) px-4 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-(--color-primary) hover:shadow-sm dark:border-(--color-dark-border) dark:bg-(--color-dark-surface) dark:hover:border-(--color-dark-primary)";
@@ -126,6 +179,12 @@ export const GithubStats = ({
           <a
             key={item.label}
             href={item.href}
+            onClick={(e) => {
+              if (item.sectionId) {
+                e.preventDefault();
+                navigateToSection(lang, item.sectionId);
+              }
+            }}
             aria-label={item.ariaLabel}
             className={cardClasses}
           >
