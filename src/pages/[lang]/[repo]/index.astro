@@ -7,7 +7,7 @@ import {
   fetchRepositories,
   hasGitHubToken,
 } from "../../../services/githubService";
-import type { GitHubRepository } from "@typings/github";
+import type { GitHubDeploymentStatus, GitHubRepository } from "@typings/github";
 
 export async function getStaticPaths() {
   const repos = await fetchRepositories("Cesar-Plyed");
@@ -17,15 +17,20 @@ export async function getStaticPaths() {
     return [];
   }
 
-  // Pre-render READMEs at build time when a token is available, to avoid
-  // burning the (small) unauthenticated rate limit. Without a token the
-  // ReadmePreview island lazily fetches client-side instead.
+  // Pre-render READMEs and fetch deployment statuses once per repo at build
+  // time when a token is available, avoiding both unauthenticated rate-limit
+  // churn and duplicate requests across locales.
   const readmes = new Map<string, string | null>();
+  const deployments = new Map<string, GitHubDeploymentStatus | null>();
   if (hasGitHubToken()) {
     await Promise.all(
       repos.map(async (repo: GitHubRepository) => {
-        const html = await fetchReadmeHtml("Cesar-Plyed", repo.name);
+        const [html, dep] = await Promise.all([
+          fetchReadmeHtml("Cesar-Plyed", repo.name),
+          fetchLatestDeploymentStatus("Cesar-Plyed", repo.name),
+        ]);
         readmes.set(repo.name, html instanceof Error ? null : html);
+        deployments.set(repo.name, dep instanceof Error ? null : dep);
       }),
     );
   }
@@ -35,18 +40,21 @@ export async function getStaticPaths() {
   return langs.flatMap((lang) =>
     repos.map((repo: GitHubRepository) => ({
       params: { lang, repo: repo.name },
-      props: { repo, readmeHtml: readmes.get(repo.name) ?? null },
+      props: {
+        repo,
+        readmeHtml: readmes.get(repo.name) ?? null,
+        deployment: deployments.get(repo.name) ?? null,
+      },
     })),
   );
 }
 
 const { lang, repo } = Astro.params;
-const { repo: repoData, readmeHtml = null } = Astro.props;
+const { repo: repoData, readmeHtml = null, deployment = null } = Astro.props;
 const i18n =
   lang === "es-MX"
     ? (await import("../../../locales/es-MX.json")).default
     : (await import("../../../locales/en-GB.json")).default;
-const deployment = await fetchLatestDeploymentStatus("Cesar-Plyed", repo);
 // "Visit site" must open the published page the owner declared on GitHub
 // (repo.homepage). Vercel's environment_url/target_url point at internal
 // deployment-hash URLs or the Vercel dashboard, not the live site.
@@ -72,13 +80,13 @@ const updatedLabel = repoData.updated_at
   lang={lang}
   description={repoData.description || `${repo} — GitHub repository by Cesar-Plyed`}
 >
-  <main
+  <div
     class="min-h-screen bg-(--color-bg) px-4 py-10 text-(--color-text-primary) dark:bg-(--color-dark-bg) dark:text-(--color-dark-text-primary) sm:px-6 lg:px-8"
   >
     <div class="mx-auto max-w-5xl">
       <a
         href={`/${lang}/`}
-        class="mb-8 inline-flex items-center text-sm font-semibold text-(--color-primary) transition-colors hover:text-(--color-primary-dark)"
+        class="mb-8 inline-flex items-center text-sm font-semibold text-(--color-primary) transition-colors hover:text-(--color-primary-hover) dark:text-(--color-dark-primary) dark:hover:text-(--color-dark-primary-hover)"
       >
         &larr; {i18n["repo.back"]}
       </a>
@@ -94,9 +102,9 @@ const updatedLabel = repoData.updated_at
           >
             <div class="min-w-0">
               <p
-                class="mb-2 text-xs font-bold uppercase tracking-wider text-(--color-primary)"
+                class="mb-2 text-xs font-bold uppercase tracking-wider text-(--color-primary) dark:text-(--color-dark-primary)"
               >
-                GitHub repository
+                {i18n["repo.kicker"]}
               </p>
               <h1
                 class="wrap-break-word text-3xl font-bold tracking-tight sm:text-4xl"
@@ -108,7 +116,7 @@ const updatedLabel = repoData.updated_at
               href={repoData.html_url}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex shrink-0 items-center justify-center rounded-lg bg-(--color-primary) px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-(--color-primary-dark)"
+              class="inline-flex shrink-0 items-center justify-center rounded-lg bg-(--color-primary) px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-(--color-primary-hover)"
             >
               {i18n["repo.github"]}
             </a>
@@ -206,7 +214,7 @@ const updatedLabel = repoData.updated_at
             <p
               class="text-xs font-bold uppercase tracking-wider text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
             >
-              Deployment
+              {i18n["repo.deployment"]}
             </p>
             {
               deploymentUrl ? (
@@ -214,7 +222,7 @@ const updatedLabel = repoData.updated_at
                   href={deploymentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-emerald-700 active:scale-[0.97]"
+                  class="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition-all duration-200 hover:bg-emerald-800 active:scale-[0.97]"
                 >
                   {i18n["deploy.label"]}
                 </a>
@@ -239,5 +247,5 @@ const updatedLabel = repoData.updated_at
         />
       </div>
     </div>
-  </main>
+  </div>
 </MainLayout>

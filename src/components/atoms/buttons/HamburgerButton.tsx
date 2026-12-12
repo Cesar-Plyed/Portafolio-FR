@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
 import en from "../../../locales/en-GB.json";
 import es from "../../../locales/es-MX.json";
 
@@ -38,35 +39,28 @@ export const HamburgerButton: React.FC<ButtonProps> = ({
     };
 
     return (
-    <div
-      className={`flex w-full h-full items-center justify-end relative `}
-    >
       <button
         id="menu-toggle"
         onClick={toggleSidebar}
         aria-label={isActive ? i18n["nav.closeMenu"] : i18n["nav.openMenu"]}
         aria-expanded={isActive}
         aria-controls="navigation-sidebar"
-        className={`group grid place-items-center absolute w-8.75 h-7 cursor-pointer ${className}`}
+        className={`focus-ring inline-flex h-10 w-10 cursor-pointer items-center justify-center text-(--color-ink) transition-colors hover:text-(--color-cobalt) dark:text-(--color-dark-ink) dark:hover:text-(--color-dark-cobalt) ${className}`}
       >
-        <span
-          className={`block absolute w-7.5 h-1 bg-neutral-900 dark:bg-neutral-50 rounded-2xl duration-200 transition-all ease-in-out ${
-            isActive ? "rotate-45  " : "top-[10%]"
-          }`}
-        ></span>
-        <span
-          className={`block absolute w-7.5 h-1 bg-neutral-900 dark:bg-neutral-50 rounded-2xl duration-200 transition-all ease-in-out ${
-            isActive ? "opacity-0 w-0" : ""
-          }`}
-        ></span>
-        <span
-          className={`block absolute w-7.5 h-1 bg-neutral-900 dark:bg-neutral-50 rounded-2xl duration-200 transition-all ease-in-out ${
-            isActive
-              ? "-rotate-45 "
-              : "bottom-[10%]"
-          }`}
-        ></span>
+        <span className="relative grid h-7 w-7 place-items-center" aria-hidden="true">
+          <Menu
+            size={24}
+            className={`absolute transition-[opacity,transform] duration-200 ease-in-out ${
+              isActive ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
+            }`}
+          />
+          <X
+            size={24}
+            className={`absolute transition-[opacity,transform] duration-200 ease-in-out ${
+              isActive ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
+            }`}
+          />
+        </span>
       </button>
-    </div>
-  );
+    );
 };

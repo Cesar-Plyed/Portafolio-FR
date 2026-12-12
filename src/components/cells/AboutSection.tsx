@@ -1,4 +1,6 @@
 import React from "react";
+import { navigateToSection } from "@shared/sectionNavigation";
+import { PROFILE_TECHS, STRENGTH_KEYS } from "../../data/profileHighlights";
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 
@@ -8,31 +10,31 @@ interface AboutSectionProps {
   languages?: string[];
 }
 
-const TECHS = [
-  "Java",
-  "PHP",
-  "C#",
-  "JavaScript",
-  "React",
-  "Angular",
-  "Laravel",
-  "Microservices",
-  "Scrum",
-  "AI Tools",
-];
-
 export const AboutSection = ({
   lang = "en-GB",
   languages = [],
 }: AboutSectionProps) => {
   const i18n = lang === "es-MX" ? es : en;
   const languageSet = new Set(languages.map((l) => l.toLowerCase()));
+  const languageByLower = new Map(
+    languages.map((l) => [l.toLowerCase(), l]),
+  );
 
   const badgeClasses =
-    "rounded-full border border-(--color-border) bg-(--color-bg-muted) px-3 py-1 text-xs font-medium text-(--color-text-secondary) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-primary) hover:text-(--color-primary) dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)";
+    "border border-(--color-line) bg-(--color-bg) px-3 py-1 font-mono text-xs text-(--color-text-secondary) transition-colors duration-200 hover:border-(--color-cobalt) hover:text-(--color-cobalt) dark:border-(--color-dark-line) dark:bg-(--color-dark-bg) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-cobalt) dark:hover:text-(--color-dark-cobalt)";
+
+  const handleTechClick = (e: React.MouseEvent<HTMLAnchorElement>, tech: string) => {
+    const matched = languageByLower.get(tech.toLowerCase());
+    if (!matched || typeof window === "undefined") return;
+    if (window.location.pathname === `/${lang}/` || window.location.pathname === `/${lang}`) {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("repos-filter", { detail: { language: matched } }));
+      navigateToSection(lang, "repositories");
+    }
+  };
 
   return (
-    <div className="rounded-xl border border-(--color-border) bg-(--color-bg-elevated) p-6 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-8 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)">
+    <div>
       <div className="mb-4 flex items-center gap-3">
         <span
           className="inline-block h-2 w-2 rounded-full bg-(--color-success)"
@@ -47,14 +49,33 @@ export const AboutSection = ({
         {i18n["about.description"]}
       </p>
 
-      {/* Tech stack badges — linked ones jump to the filtered repository list */}
+      {/* Core strengths */}
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {STRENGTH_KEYS.map((key) => (
+          <div
+            key={key}
+            className="flex items-start gap-3 border border-(--color-line) bg-(--color-bg) p-4 dark:border-(--color-dark-line) dark:bg-(--color-dark-bg)"
+          >
+            <span
+              className="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-(--color-cobalt) dark:bg-(--color-dark-cobalt)"
+              aria-hidden="true"
+            />
+            <span className="text-sm font-medium text-(--color-text-primary) dark:text-(--color-dark-text-primary)">
+              {i18n[key]}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Tech stack badges — linked ones filter and jump to the repository list */}
       <div className="mt-6 flex flex-wrap gap-2">
-        {TECHS.map((tech) =>
+        {PROFILE_TECHS.map((tech) =>
           languageSet.has(tech.toLowerCase()) ? (
             <a
               key={tech}
-              href={`/${lang}/?lang=${encodeURIComponent(tech)}#repositories`}
-              className={badgeClasses}
+              href={`/${lang}/?lang=${encodeURIComponent(languageByLower.get(tech.toLowerCase()) ?? tech)}`}
+              onClick={(e) => handleTechClick(e, tech)}
+              className={`focus-ring ${badgeClasses}`}
             >
               {tech}
             </a>
@@ -65,13 +86,6 @@ export const AboutSection = ({
           ),
         )}
       </div>
-
-      <a
-        href={`/${lang}/about`}
-        className="mt-6 inline-block text-sm font-medium text-(--color-primary) transition-colors hover:text-(--color-primary-hover) dark:text-(--color-dark-primary) dark:hover:text-(--color-dark-primary-hover)"
-      >
-        {i18n["home.readMore"]} →
-      </a>
     </div>
   );
 };

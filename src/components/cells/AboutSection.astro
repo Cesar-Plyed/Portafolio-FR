@@ -1,0 +1,95 @@
+---
+import { CERTIFICATIONS, SKILL_GROUPS } from "../../data/cv";
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
+
+interface Props {
+  lang?: string;
+  /** Repo languages; a matching skill filters the repository list. */
+  languages?: string[];
+}
+
+const { lang = "en-GB", languages = [] } = Astro.props;
+const i18n = lang === "es-MX" ? es : en;
+const byName = new Map(languages.map((l) => [l.toLowerCase(), l]));
+// "Java (11+, 21)" matches the GitHub language "Java"
+const match = (skill: string) => byName.get(skill.split(" (")[0].toLowerCase());
+
+const chip =
+  "inline-flex min-h-8 items-center rounded-md border border-(--color-line) bg-(--color-paper) px-2.5 font-mono text-xs dark:border-(--color-dark-line) dark:bg-(--color-dark-paper)";
+const subheading = "text-lg font-semibold";
+const muted = "text-sm text-(--color-muted) dark:text-(--color-dark-muted)";
+---
+
+<div>
+  <h2 class="mb-3 text-2xl font-semibold">{i18n["about.title"]}</h2>
+  <div class="max-w-3xl space-y-3 leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted)">
+    <p>{i18n["about.summary.1"]}</p>
+    <p>{i18n["about.summary.2"]}</p>
+  </div>
+
+  <h3 class:list={["mt-8 mb-4", subheading]}>{i18n["about.skills"]}</h3>
+  <dl class="grid gap-x-8 gap-y-5 md:grid-cols-2">
+    {SKILL_GROUPS.map((group) => (
+      <div class="reveal">
+        <dt class="mb-2 text-sm font-semibold">{i18n[group.key]}</dt>
+        <dd class="flex flex-wrap gap-2">
+          {group.items.map((skill) => {
+            const language = match(skill);
+            return language ? (
+              <a
+                href={`/${lang}/?lang=${encodeURIComponent(language)}#repositories`}
+                data-filter-language={language}
+                class:list={["focus-ring text-(--color-cobalt) hover:border-(--color-cobalt) dark:text-(--color-dark-cobalt)", chip]}
+              >
+                {skill}
+              </a>
+            ) : (
+              <span class={chip}>{skill}</span>
+            );
+          })}
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <div class="mt-10 grid gap-8 md:grid-cols-2">
+    <div class="reveal">
+      <h3 class:list={["mb-3", subheading]}>{i18n["about.education"]}</h3>
+      <p class="font-medium">{i18n["about.degree"]}</p>
+      <p class={muted}>{i18n["about.school"]}</p>
+      <p class={muted}>{i18n["about.graduation"]}</p>
+
+      <h3 class:list={["mt-6 mb-2", subheading]}>{i18n["about.languages"]}</h3>
+      <p class={muted}>{i18n["about.languagesValue"]}</p>
+    </div>
+
+    <div class="reveal">
+      <h3 class:list={["mb-3", subheading]}>{i18n["about.certifications"]}</h3>
+      <ul class="space-y-3">
+        {CERTIFICATIONS.map((cert) => (
+          <li>
+            <a href={cert.href} target="_blank" rel="noopener noreferrer" class="focus-ring font-medium text-(--color-cobalt) hover:underline dark:text-(--color-dark-cobalt)">
+              {cert.name}
+            </a>
+            <p class={muted}>{i18n[cert.date]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { navigateToSection } from "../../shared/sectionNavigation";
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-filter-language]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.dispatchEvent(
+        new CustomEvent("repos-filter", { detail: { language: link.dataset.filterLanguage } }),
+      );
+      navigateToSection(document.documentElement.lang, "repositories");
+    });
+  });
+</script>

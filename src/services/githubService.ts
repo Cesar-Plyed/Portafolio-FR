@@ -7,24 +7,15 @@ export function getErrorMessage(error: unknown): string {
   return "Unknown error occurred";
 }
 
-// Build headers including an optional GitHub token.
-// In a server context you can set GITHUB_TOKEN as an env var. In client
-// code you would need to expose a value with the `VITE_` prefix (e.g.
-// VITE_GITHUB_TOKEN) which will be bundled into the browser code.  
+// Build headers including an optional server/build-time GitHub token.
+// Only `process.env.GITHUB_TOKEN` is read so tokens never ship in browser JS.
 //
 // A 403 from GitHub usually means you’ve hit the unauthenticated rate
-// limit (60 requests/hour) or the token is missing/invalid.  Logging the
+// limit (60 requests/hour) or the token is missing/invalid. Logging the
 // full response body helps with debugging.
 function makeGitHubHeaders(): Record<string, string> {
-  let token: string | undefined;
-
-  if (typeof process !== 'undefined' && process.env.GITHUB_TOKEN) {
-    token = process.env.GITHUB_TOKEN;
-  }
-  if (typeof import.meta !== 'undefined' && import.meta.env) {
-    // Vite prefixes env vars exposed to the client with VITE_
-    token = token || (import.meta.env.GITHUB_TOKEN as string) || (import.meta.env.VITE_GITHUB_TOKEN as string);
-  }
+  const token =
+    typeof process !== "undefined" ? process.env.GITHUB_TOKEN : undefined;
 
   return token ? { Authorization: `token ${token}` } : {};
 }
@@ -136,13 +127,9 @@ export const fetchLatestDeploymentStatus = async (
   }
 };
 
-/** True when a GitHub token is available (build-time or client bundle). */
+/** True when a server/build-time GitHub token is available. */
 export function hasGitHubToken(): boolean {
-  if (typeof process !== 'undefined' && process.env.GITHUB_TOKEN) return true;
-  if (typeof import.meta !== 'undefined' && import.meta.env) {
-    return Boolean(import.meta.env.GITHUB_TOKEN || import.meta.env.VITE_GITHUB_TOKEN);
-  }
-  return false;
+  return Boolean(typeof process !== "undefined" && process.env.GITHUB_TOKEN);
 }
 
 /**
@@ -290,6 +277,13 @@ export const fetchContributionCalendar = async (
   }
 };
 
+const CONTRIBUTION_EVENT_TYPES = new Set([
+  "PushEvent",
+  "PullRequestEvent",
+  "IssuesEvent",
+  "IssueCommentEvent",
+]);
+
 /**
  * Token-free fallback: recent public activity from the REST events API
  * (covers roughly the last 90 days, capped at 300 events).
@@ -306,11 +300,12 @@ export const fetchRecentEvents = async (
       throw new Error(`GitHub API responded with status: ${response.status}`);
     }
 
-    const events: Array<{ created_at: string }> = await response.json();
+    const events: Array<{ type?: string; created_at: string }> = await response.json();
     if (!Array.isArray(events)) return [];
 
     const counts = new Map<string, number>();
     for (const event of events) {
+      if (!event.type || !CONTRIBUTION_EVENT_TYPES.has(event.type)) continue;
       const day = event.created_at?.slice(0, 10);
       if (!day) continue;
       counts.set(day, (counts.get(day) ?? 0) + 1);

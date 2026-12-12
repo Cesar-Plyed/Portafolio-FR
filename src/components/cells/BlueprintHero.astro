@@ -1,0 +1,446 @@
+---
+import en from "../../locales/en-GB.json";
+import es from "../../locales/es-MX.json";
+import type { PortfolioStack } from "../../shared/portfolioStacks";
+import { GithubStats } from "./GithubStats";
+
+interface Props {
+  lang: string;
+  subtitle: string;
+  description: string;
+  totalRepos: number;
+  totalStars: number;
+  contributions?: number | null;
+  stacks: PortfolioStack[];
+}
+
+const {
+  lang,
+  subtitle,
+  description,
+  totalRepos,
+  totalStars,
+  contributions = null,
+  stacks,
+} = Astro.props;
+const i18n = lang === "es-MX" ? es : en;
+const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
+---
+
+<figure
+  class="blueprint-grid reg-mark sheet-rule relative mx-0 mt-0 mb-16 w-full overflow-hidden bg-(--color-sheet) text-(--color-ink) dark:bg-(--color-dark-sheet) dark:text-(--color-dark-ink)"
+>
+  <div
+    class="grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center"
+  >
+    <div>
+      <h1
+        class="font-display text-3xl font-semibold leading-tight tracking-tight text-balance text-(--color-ink) dark:text-(--color-dark-ink) sm:text-4xl"
+      >
+        {/* Keep "Full-Stack" from breaking at its hyphen */}
+        {subtitle.split(/(Full-Stack)/).map((part) =>
+          part === "Full-Stack" ? <span class="whitespace-nowrap">{part}</span> : part,
+        )}
+      </h1>
+      <p
+        class="mt-4 max-w-prose font-ui text-sm leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted) sm:text-base"
+      >
+        {description}
+      </p>
+    </div>
+
+    <div
+      data-portfolio-stack-flow
+      data-stack-data={JSON.stringify(stacks)}
+      class="min-w-0"
+    >
+      <div class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <svg
+          role="img"
+          aria-label={i18n["home.hero.legend"]}
+          viewBox="0 0 560 300"
+          preserveAspectRatio="xMidYMid meet"
+          class="h-auto w-full"
+        >
+          <defs>
+            <pattern
+              id="blueprint-hero-grid"
+              width="24"
+              height="24"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 24 0 L 0 0 0 24"
+                fill="none"
+                stroke-width="0.6"
+                opacity="0.6"
+                class="stroke-(--color-line) dark:stroke-(--color-dark-line)"
+              />
+            </pattern>
+          </defs>
+
+          <rect width="560" height="300" fill="url(#blueprint-hero-grid)" />
+          <rect
+            x="0.5"
+            y="0.5"
+            width="559"
+            height="299"
+            fill="none"
+            stroke-width="1"
+            class="stroke-(--color-line) dark:stroke-(--color-dark-line)"
+          />
+
+          <rect x="18" y="35" width="216" height="230" rx="4" fill="#1e1e1e" />
+          <path d="M 22 35 H 230 V 62 H 22 Z" fill="#252526" />
+          <circle cx="34" cy="48" r="3" fill="#f87171" />
+          <circle cx="45" cy="48" r="3" fill="#fbbf24" />
+          <circle cx="56" cy="48" r="3" fill="#4ade80" />
+          <text x="74" y="52" class="fill-white font-mono text-[10px]">
+            VS Code
+          </text>
+          <text x="35" y="84" class="fill-[#9cdcfe] font-mono text-[10px]">
+            portfolio.config
+          </text>
+          <g opacity="0.9">
+            <text x="34" y="112" class="fill-[#858585] font-mono text-[9px]">01</text>
+            <rect x="56" y="104" width="71" height="4" rx="2" fill="#569cd6" />
+            <rect x="133" y="104" width="46" height="4" rx="2" fill="#ce9178" />
+            <text x="34" y="137" class="fill-[#858585] font-mono text-[9px]">02</text>
+            <rect x="66" y="129" width="43" height="4" rx="2" fill="#c586c0" />
+            <rect x="115" y="129" width="84" height="4" rx="2" fill="#dcdcaa" />
+            <text x="34" y="162" class="fill-[#858585] font-mono text-[9px]">03</text>
+            <rect x="66" y="154" width="65" height="4" rx="2" fill="#9cdcfe" />
+            <rect x="137" y="154" width="44" height="4" rx="2" fill="#ce9178" />
+            <text x="34" y="187" class="fill-[#858585] font-mono text-[9px]">04</text>
+            <rect x="56" y="179" width="82" height="4" rx="2" fill="#dcdcaa" />
+            <rect x="144" y="179" width="35" height="4" rx="2" fill="#569cd6" />
+            <text x="34" y="212" class="fill-[#858585] font-mono text-[9px]">05</text>
+            <rect x="66" y="204" width="51" height="4" rx="2" fill="#9cdcfe" />
+            <rect x="123" y="204" width="76" height="4" rx="2" fill="#c586c0" />
+            <rect x="34" y="237" width="10" height="4" rx="2" fill="#4ec9b0" />
+            <rect x="50" y="237" width="121" height="4" rx="2" fill="#6a9955" />
+          </g>
+
+          <path
+            d="M 235 150 H 355"
+            fill="none"
+            stroke-width="1.5"
+            class="stroke-(--color-cobalt) dark:stroke-(--color-dark-cobalt)"
+          />
+          <circle cx="235" cy="145" r="3.5" class="flow-dot flow-dot-one" />
+          <circle cx="235" cy="150" r="3.5" class="flow-dot flow-dot-two" />
+          <circle cx="235" cy="155" r="3.5" class="flow-dot flow-dot-three" />
+
+          <rect
+            x="354"
+            y="112"
+            width="190"
+            height="76"
+            rx="4"
+            fill="var(--color-sheet)"
+            stroke="var(--color-cobalt)"
+            stroke-width="1.5"
+            class="dark:fill-(--color-dark-sheet) dark:stroke-(--color-dark-cobalt)"
+          />
+          <text
+            x="449"
+            y="139"
+            text-anchor="middle"
+            class="fill-(--color-muted) font-mono text-[9px] tracking-[0.16em] dark:fill-(--color-dark-muted)"
+          >
+            {i18n["home.hero.selected"]}
+          </text>
+          <text
+            data-flow-active-stack
+            x="449"
+            y="165"
+            text-anchor="middle"
+            class="fill-(--color-cobalt) font-mono text-[13px] dark:fill-(--color-dark-cobalt)"
+          >
+            {initialStack?.label ?? i18n["home.hero.noProjects"]}
+          </text>
+        </svg>
+
+        <div
+          class="min-h-44 min-w-0 border border-(--color-line) bg-(--color-sheet) p-4 dark:border-(--color-dark-line) dark:bg-(--color-dark-sheet)"
+        >
+          <h2
+            class="font-mono text-[10px] tracking-[0.16em] text-(--color-muted) uppercase dark:text-(--color-dark-muted)"
+          >
+            {i18n["home.sheet.02"]}
+          </h2>
+          <ul
+            data-flow-active-projects
+            aria-live="polite"
+            class="mt-3 space-y-2 break-all font-mono text-xs text-(--color-ink) dark:text-(--color-dark-ink)"
+          >
+            {
+              initialStack?.projectNames.slice(0, 4).map((name) => (
+                <li>{name}</li>
+              )) ?? <li>{i18n["home.hero.noProjects"]}</li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <section
+        aria-label={i18n["home.hero.stackMap"]}
+        class="stack-map mt-5 border-t border-(--color-line) pt-4 dark:border-(--color-dark-line)"
+      >
+        <h2 class="mb-3 font-mono text-[10px] tracking-[0.16em] text-(--color-muted) uppercase dark:text-(--color-dark-muted)">
+          {i18n["home.hero.stackMap"]}
+        </h2>
+        <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            stacks.map((stack) => (
+              <li class="min-w-0 border border-(--color-line) px-3 py-2 dark:border-(--color-dark-line)">
+                <h3 class="font-mono text-xs font-medium text-(--color-ink) dark:text-(--color-dark-ink)">
+                  {stack.label}
+                </h3>
+                <ul class="mt-1 break-all font-mono text-[11px] leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted)">
+                  {stack.projectNames.length ? (
+                    stack.projectNames.map((name) => <li>{name}</li>)
+                  ) : (
+                    <li>{i18n["home.hero.noProjects"]}</li>
+                  )}
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- Cartela: title block with the real owner, drawing data and live stats. -->
+  <div
+    class="border-t border-(--color-line) dark:border-(--color-dark-line)"
+  >
+    <div
+      class="grid grid-cols-1 gap-px bg-(--color-line) dark:bg-(--color-dark-line) sm:grid-cols-[minmax(0,1fr)_auto]"
+    >
+      <div
+        class="bg-(--color-sheet) px-4 py-3 dark:bg-(--color-dark-sheet)"
+      >
+        <span
+          class="block font-mono text-[10px] tracking-[0.18em] text-(--color-muted) uppercase dark:text-(--color-dark-muted)"
+        >
+          {i18n["home.hero.responsible"]}
+        </span>
+        <span
+          class="mt-1 block font-display text-base font-medium text-(--color-ink) dark:text-(--color-dark-ink)"
+        >
+          Cesar Eduardo Castañeda López
+        </span>
+        <span
+          class="mt-1 block font-mono text-[11px] leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted)"
+        >
+          {i18n["home.hero.role"]}
+        </span>
+      </div>
+      <div
+        class="bg-(--color-sheet) px-4 py-3 dark:bg-(--color-dark-sheet)"
+      >
+        <span
+          class="block font-mono text-[10px] tracking-[0.18em] text-(--color-muted) uppercase dark:text-(--color-dark-muted)"
+        >
+          {i18n["home.hero.sheet"]}
+        </span>
+        <span
+          class="mt-1 block font-mono text-base text-(--color-ink) dark:text-(--color-dark-ink)"
+        >
+          01
+        </span>
+        <span
+          class="mt-2 flex gap-3 font-mono text-[11px] text-(--color-ink) dark:text-(--color-dark-ink)"
+        >
+          <span>{i18n["home.hero.scale"]}</span>
+          <span
+            aria-hidden="true"
+            class="text-(--color-line) dark:text-(--color-dark-line)">/</span
+          >
+          <span>{i18n["home.hero.revision"]}</span>
+        </span>
+      </div>
+    </div>
+    <div
+      class="border-t border-(--color-line) bg-(--color-sheet) px-4 py-3 dark:border-(--color-dark-line) dark:bg-(--color-dark-sheet)"
+    >
+      <GithubStats
+        client:load
+        variant="readout"
+        totalRepos={totalRepos}
+        totalStars={totalStars}
+        contributions={contributions}
+        lang={lang}
+      />
+    </div>
+  </div>
+
+  <figcaption
+    class="border-t border-(--color-line) px-4 py-3 font-mono text-[11px] leading-relaxed text-(--color-muted) dark:border-(--color-dark-line) dark:text-(--color-dark-muted)"
+  >
+    {i18n["home.hero.legend"]}
+  </figcaption>
+</figure>
+
+<script>
+  import type { PortfolioStack } from "../../shared/portfolioStacks";
+
+  const flow = document.querySelector<HTMLElement>("[data-portfolio-stack-flow]");
+  const stackData = flow?.dataset.stackData;
+  const stackLabel = flow?.querySelector<SVGTextElement>(
+    "[data-flow-active-stack]",
+  );
+  const projectList = flow?.querySelector<HTMLUListElement>(
+    "[data-flow-active-projects]",
+  );
+
+  if (!flow || !stackData || !stackLabel || !projectList) {
+    throw new Error("Portfolio stack flow is missing required markup.");
+  }
+
+  const stacks = JSON.parse(stackData) as PortfolioStack[];
+  const availableStacks = stacks.filter(
+    (stack) => stack.projectNames.length > 0,
+  );
+  const initialStack = availableStacks[0];
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+  let loopTimer = 0;
+  let onScreen = true;
+
+  function displayStack(stack: PortfolioStack) {
+    stackLabel.textContent = stack.label;
+    projectList.replaceChildren(
+      // At most four rows, so the hero never changes height while scrolling.
+      ...[
+        ...stack.projectNames.slice(0, 4),
+        ...(stack.projectNames.length > 4 ? [`+${stack.projectNames.length - 4}`] : []),
+      ].map((name) => {
+        const project = document.createElement("li");
+        project.className = "truncate";
+        project.textContent = name;
+        return project;
+      }),
+    );
+    if (!motionPreference.matches) {
+      projectList.animate(
+        [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 400, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      );
+    }
+  }
+
+  function runLoop() {
+    window.clearTimeout(loopTimer);
+    if (availableStacks.length === 0 || motionPreference.matches || !onScreen) return;
+
+    flow.dataset.motionActive = "true";
+    const stack =
+      availableStacks[Math.floor(Math.random() * availableStacks.length)];
+    if (!stack) return;
+
+    displayStack(stack);
+    flow.dataset.activeStackId = stack.id;
+    loopTimer = window.setTimeout(runLoop, 4200);
+  }
+
+  if (initialStack) {
+    displayStack(initialStack);
+    flow.dataset.activeStackId = initialStack.id;
+  }
+
+  // The loop only runs while the hero is visible.
+  new IntersectionObserver(([entry]) => {
+    const visible = entry.isIntersecting;
+    if (visible === onScreen) return;
+    onScreen = visible;
+    if (visible) runLoop();
+    else window.clearTimeout(loopTimer);
+  }).observe(flow);
+
+  if (!motionPreference.matches) runLoop();
+
+  motionPreference.addEventListener("change", (event) => {
+    window.clearTimeout(loopTimer);
+    if (event.matches) {
+      delete flow.dataset.motionActive;
+      if (initialStack) {
+        displayStack(initialStack);
+        flow.dataset.activeStackId = initialStack.id;
+      } else {
+        delete flow.dataset.activeStackId;
+      }
+      return;
+    }
+
+    runLoop();
+  });
+</script>
+
+<style>
+  .flow-dot {
+    fill: var(--color-cobalt);
+    opacity: 0;
+  }
+
+  .flow-dot-two {
+    animation-delay: 180ms;
+  }
+
+  .flow-dot-three {
+    animation-delay: 360ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow-dot-one,
+    .flow-dot-two,
+    .flow-dot-three {
+      animation: flow-point 1.3s ease-in-out infinite;
+    }
+
+    .flow-dot-two {
+      animation-delay: 180ms;
+    }
+
+    .flow-dot-three {
+      animation-delay: 360ms;
+    }
+
+    @keyframes flow-point {
+      0% {
+        transform: translateX(0);
+        opacity: 0;
+      }
+
+      18% {
+        opacity: 1;
+      }
+
+      82% {
+        transform: translateX(108px);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(116px);
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow-dot {
+      display: none;
+    }
+  }
+
+  /* Decided by CSS so the map does not flash and collapse after load. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .stack-map {
+      display: none;
+    }
+  }
+</style>
