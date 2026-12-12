@@ -179,7 +179,7 @@ export default function ContributionHeatmap({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto pb-2">
+          <div className="focus-ring overflow-x-auto pb-2" tabIndex={0} role="group" aria-label={t.title}>
             <div className="inline-flex gap-3">
               {/* weekday labels */}
               <div className="grid grid-rows-7 gap-1 pr-1 pt-5 text-[10px] leading-none text-(--color-text-muted) dark:text-(--color-dark-text-muted)">

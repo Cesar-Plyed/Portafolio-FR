@@ -139,8 +139,10 @@ export default function ListProjectsClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((repo, i) => (
-            <ProjectCard key={repo.name} repo={repo} index={i % 6} lang={lang} />
+          {filtered.map((repo) => (
+            <div key={repo.name} className="reveal min-w-0">
+              <ProjectCard repo={repo} lang={lang} />
+            </div>
           ))}
         </div>
       )}

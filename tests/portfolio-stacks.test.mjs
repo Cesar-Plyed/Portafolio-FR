@@ -39,7 +39,6 @@ test("maps the approved stack labels to matching repositories", () => {
       "Java",
       "Spring Boot",
       "Micronaut",
-      "Flutter",
       "Angular + TypeScript",
       "React + TypeScript",
       "Python",
@@ -49,8 +48,19 @@ test("maps the approved stack labels to matching repositories", () => {
   assert.deepEqual(stacks[1].projectNames, ["bank_api"]);
   assert.deepEqual(stacks[2].projectNames, ["Role-Based-Dashboard"]);
   assert.deepEqual(stacks[3].projectNames, ["bank_api"]);
-  assert.deepEqual(stacks[4].projectNames, ["MusPlay_public"]);
-  assert.deepEqual(stacks[5].projectNames, ["Role-Based-Dashboard"]);
-  assert.deepEqual(stacks[6].projectNames, ["XDJA"]);
-  assert.deepEqual(stacks[7].projectNames, []);
+  assert.deepEqual(stacks[4].projectNames, ["Role-Based-Dashboard"]);
+  assert.deepEqual(stacks[5].projectNames, ["XDJA"]);
+  assert.deepEqual(stacks[6].projectNames, []);
+});
+
+test("adds the stacks declared in the CV", () => {
+  const stacks = buildPortfolioStacks(
+    [{ name: "Role-Based-Dashboard", language: "TypeScript", description: null }],
+    { "role-based-dashboard": ["spring-boot"] },
+  );
+
+  assert.deepEqual(
+    stacks.filter((s) => s.projectNames.length).map((s) => s.id),
+    ["spring-boot"],
+  );
 });

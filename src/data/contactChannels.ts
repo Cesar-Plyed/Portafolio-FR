@@ -8,7 +8,12 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     href: "https://www.linkedin.com/in/cesar-casta%C3%B1eda-l%C3%B3pez-24053b363/",
     label: "LinkedIn",
-    detail: "Cesar Castañeda López",
+    detail: "Cesar Eduardo Castañeda López",
+  },
+  {
+    href: "https://github.com/Cesar-Plyed",
+    label: "GitHub",
+    detail: "Cesar-Plyed",
   },
   {
     href: "https://wa.me/524493124253",
@@ -23,6 +28,6 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     href: "https://www.facebook.com/profile.php?id=61594686941655",
     label: "Facebook",
-    detail: "Cesar Castañeda López",
+    detail: "Cesar Eduardo Castañeda López",
   },
 ];

@@ -131,7 +131,6 @@ export const DeploymentsList = ({
     <button
       type="button"
       onClick={() => setIsVisible((visible) => !visible)}
-      aria-label={toggleLabel}
       aria-expanded={isVisible}
       title={toggleLabel}
       className="focus-ring inline-flex cursor-pointer items-center gap-1.5 border border-(--color-line) bg-(--color-bg) px-3 py-1.5 font-mono text-xs font-medium text-(--color-text-secondary) transition-colors duration-200 hover:border-(--color-cobalt) hover:text-(--color-cobalt) dark:border-(--color-dark-line) dark:bg-(--color-dark-bg) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-cobalt) dark:hover:text-(--color-dark-cobalt)"
@@ -140,6 +139,7 @@ export const DeploymentsList = ({
         className="inline-flex h-2 w-2 rounded-full bg-(--color-success)"
         aria-hidden="true"
       />
+      <span className="sr-only">{toggleLabel}</span>
       <span>{deploymentsList.length}</span>
       {isVisible ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
     </button>

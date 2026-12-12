@@ -36,12 +36,6 @@ const stackDefinitions: StackDefinition[] = [
       (repo.description ?? "").toLowerCase().includes("micronaut"),
   },
   {
-    id: "flutter",
-    label: "Flutter",
-    matches: (repo) =>
-      (repo.description ?? "").toLowerCase().includes("flutter"),
-  },
-  {
     id: "angular-typescript",
     label: "Angular + TypeScript",
     matches: (repo) =>
@@ -67,10 +61,14 @@ export function buildPortfolioStacks(
     GitHubRepository,
     "name" | "language" | "description"
   >[],
+  /** Extra stack ids per lower-cased repository name. */
+  known: Record<string, readonly string[]> = {},
 ): PortfolioStack[] {
   return stackDefinitions.map(({ id, label, matches }) => ({
     id,
     label,
-    projectNames: repos.filter(matches).map(({ name }) => name),
+    projectNames: repos
+      .filter((repo) => matches(repo) || known[repo.name.toLowerCase()]?.includes(id))
+      .map(({ name }) => name),
   }));
 }

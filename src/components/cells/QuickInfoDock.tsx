@@ -141,11 +141,6 @@ export const QuickInfoDock: React.FC<QuickInfoDockProps> = ({
             <button
               type="button"
               aria-describedby={tooltipId}
-              aria-label={
-                kind === "deployments"
-                  ? `${label} (${currentDeploymentCount})`
-                  : label
-              }
               aria-haspopup={kind === "contact" ? "dialog" : undefined}
               aria-expanded={kind === "contact" ? isContactOpen : undefined}
               onClick={(e) => {

@@ -14,27 +14,30 @@ export const SITE_URL: string = (
   "https://portafolio-fr.vercel.app"
 ).replace(/\/+$/, "");
 
-export const SITE_NAME = "Cesar Castañeda López — Portfolio";
+export const SITE_NAME = "Cesar Eduardo Castañeda López — Portfolio";
 
 export const PERSON = {
-  name: "Cesar Castañeda López",
-  jobTitle: "Full-Stack Developer",
+  name: "Cesar Eduardo Castañeda López",
+  jobTitle: "Junior Backend / Full-Stack Developer",
   sameAs: [
     "https://github.com/Cesar-Plyed",
     "https://www.linkedin.com/in/cesar-casta%C3%B1eda-l%C3%B3pez-24053b363/",
     "https://www.facebook.com/profile.php?id=61594686941655",
   ],
   knowsAbout: [
-    "Microservices",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Angular",
-    "Laravel",
     "Java",
-    "PHP",
-    "C#",
+    "Spring Boot",
+    "Micronaut",
+    "Microservices",
     "REST APIs",
-    "Agile/Scrum",
+    "PostgreSQL",
+    "Angular",
+    "React",
+    "TypeScript",
+    "Python",
+    "Kotlin",
+    "Docker",
+    "GitHub Actions",
+    "Spec-Driven Development",
   ],
 } as const;

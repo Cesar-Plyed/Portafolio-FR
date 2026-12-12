@@ -19,6 +19,15 @@ export interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang = 'en-GB' }) => {
   const [activeSection, setActiveSection] = useState<NavSectionId | null>('top');
   const i18n = lang === 'es-MX' ? es : en;
+  const [hugging, setHugging] = useState(false);
+
+  // Full-width at the very top; hugs the content column once the page scrolls.
+  useEffect(() => {
+    const update = () => setHugging(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   const navLinks: { id: NavSectionId; label: string }[] = [
     { id: 'top', label: i18n['nav.home'] },
@@ -83,11 +92,11 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang = 'e
   return (
     <nav
       aria-label={i18n['nav.main']}
-      className={`fixed top-0 left-0 right-0 z-50 ${className}`}
+      data-hug={hugging}
+      className={`nav-shell fixed inset-x-0 top-0 z-50 ${className}`}
     >
-      <div className="border-b border-(--color-border) bg-(--color-bg-elevated)/90 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-(--color-dark-border) dark:bg-(--color-dark-surface)/90">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4 rounded-lg border border-(--color-border) px-3 shadow-sm dark:border-(--color-dark-border)">
+      <div className="nav-bar">
+        <div className="nav-content">
             {/* Logo/Title */}
             <div className="shrink-0">
               <a
@@ -98,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang = 'e
                     navigateToSection(lang, 'top');
                   }
                 }}
-                className="focus-ring inline-flex items-center gap-2.5 font-display text-xl sm:text-2xl font-semibold tracking-tight transition-colors duration-200 text-(--color-text-primary) hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:hover:text-(--color-dark-primary)"
+                className="focus-ring inline-flex items-center gap-2.5 font-display text-lg sm:text-2xl font-semibold tracking-tight transition-colors duration-200 text-(--color-text-primary) hover:text-(--color-primary) dark:text-(--color-dark-text-primary) dark:hover:text-(--color-dark-primary)"
               >
                 <span
                   aria-hidden="true"
@@ -106,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang = 'e
                 >
                   CCL
                 </span>
-                <span>{title}</span>
+                <span className="max-w-[58vw] truncate">{title}</span>
               </a>
             </div>
 
@@ -137,8 +146,8 @@ export const Navbar: React.FC<NavbarProps> = ({ title, className = '', lang = 'e
             <div className="flex items-center md:hidden">
               <HamburgerButton lang={lang} />
             </div>
-          </div>
         </div>
+        <span className="nav-progress" aria-hidden="true" />
       </div>
     </nav>
   );

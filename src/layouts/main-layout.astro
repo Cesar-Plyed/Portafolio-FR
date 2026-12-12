@@ -39,8 +39,14 @@ import "@fontsource/jetbrains-mono/latin-500.css";
         <link rel="icon" href="/favicon.ico" />
         <title>{title}</title>
         <SeoHead title={title || "Portfolio"} description={description} lang={lang} />
-        <!-- Load shared script that detects system language and theme + redirects root -->
-        <script src="../shared/languageDetector.ts" />
+        {/* Inline on purpose: applies the theme before the first paint */}
+        <script is:inline>
+            try {
+                var stored = localStorage.getItem("theme");
+                var dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.classList.toggle("dark", dark);
+            } catch (e) {}
+        </script>
     </head>
     <body class="grid min-h-screen grid-cols-1 grid-rows-[64px_1fr_auto] dark:bg-(--color-dark-bg)">
         {/* Skip link — first tab stop for keyboard users */}
@@ -76,7 +82,7 @@ import "@fontsource/jetbrains-mono/latin-500.css";
                 class="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-(--color-text-muted) dark:text-(--color-dark-text-muted)"
             >
                 <p>
-                    © {new Date().getFullYear()} Cesar Castañeda López · {i18n["footer.rights"]}
+                    © {new Date().getFullYear()} Cesar Eduardo Castañeda López · {i18n["footer.rights"]}
                 </p>
                 <nav aria-label={i18n["footer.aria"]} class="flex gap-4">
                     <a

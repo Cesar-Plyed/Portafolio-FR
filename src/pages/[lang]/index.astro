@@ -4,9 +4,10 @@ import BlueprintHero from "@components/cells/BlueprintHero.astro";
 import en from "../../locales/en-GB.json";
 import es from "../../locales/es-MX.json";
 import ListProyects from "@components/cells/list-projects.astro";
-import { FavoriteProjects } from "@components/cells/FavoriteProjects";
+import FeaturedProjects from "@components/cells/FeaturedProjects.astro";
 import { DeploymentsList } from "@components/cells/DeploymentsList";
-import { AboutSection } from "@components/cells/AboutSection";
+import AboutSection from "@components/cells/AboutSection.astro";
+import { CV_PROJECTS } from "../../data/cv";
 import ContributionHeatmap from "@components/cells/ContributionHeatmap";
 import ContactSection from "@components/cells/ContactSection.astro";
 import { getHomeBuildData } from "@shared/homeBuildData";
@@ -26,7 +27,11 @@ const description = i18n["home.description"];
 // the stat card is omitted entirely when unavailable — no fake numbers.
 const { repos, calendarDays, totalContributions, deployments } =
   await getHomeBuildData("Cesar-Plyed");
-const portfolioStacks = buildPortfolioStacks(repos);
+// The CV states each project's stack even when the GitHub description does not.
+const portfolioStacks = buildPortfolioStacks(
+  repos,
+  Object.fromEntries(CV_PROJECTS.map((p) => [p.repo.toLowerCase(), p.stacks])),
+);
 ---
 
 <MainLayout
@@ -62,7 +67,6 @@ const portfolioStacks = buildPortfolioStacks(repos);
       </header>
       <div class="p-5 sm:p-8">
         <AboutSection
-          client:visible
           lang={lang}
           languages={Array.from(
             new Set(
@@ -110,12 +114,7 @@ const portfolioStacks = buildPortfolioStacks(repos);
             {i18n["home.viewAll"]}
           </button>
         </div>
-        <FavoriteProjects
-          client:load
-          favoriteNames={["XDJA", "ExploteFuit", "Role-Based-Dashboard"]}
-          initialRepos={repos}
-          lang={lang}
-        />
+        <FeaturedProjects lang={lang} />
 
         <section
           id="repositories"

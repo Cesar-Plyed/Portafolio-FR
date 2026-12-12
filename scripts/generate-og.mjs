@@ -104,14 +104,14 @@ h1{
   <div class="glow2"></div>
   <div class="bar"></div>
   <div class="content">
-    <h1>Cesar Castañeda López</h1>
-    <div class="role">Full-Stack Developer</div>
+    <h1>Cesar Eduardo Castañeda López</h1>
+    <div class="role">Junior Backend / Full-Stack Developer</div>
     <div class="chips">
-      <span class="chip">JavaScript</span>
-      <span class="chip">React</span>
       <span class="chip">Java</span>
-      <span class="chip">Laravel</span>
+      <span class="chip">Spring Boot</span>
+      <span class="chip">Micronaut</span>
       <span class="chip">Angular</span>
+      <span class="chip">Docker</span>
     </div>
   </div>
   <div class="url">portafolio-fr.vercel.app</div>

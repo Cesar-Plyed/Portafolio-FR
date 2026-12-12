@@ -136,7 +136,7 @@ export const GithubStats = ({
                     navigateToSection(lang, item.sectionId);
                   }
                 }}
-                aria-label={item.ariaLabel}
+                title={item.ariaLabel}
                 className="underline underline-offset-2 hover:text-(--color-cobalt) dark:hover:text-(--color-dark-cobalt)"
               >
                 {readoutBody(item)}
@@ -185,7 +185,7 @@ export const GithubStats = ({
                 navigateToSection(lang, item.sectionId);
               }
             }}
-            aria-label={item.ariaLabel}
+            title={item.ariaLabel}
             className={cardClasses}
           >
             {body}

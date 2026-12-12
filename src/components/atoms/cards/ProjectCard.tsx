@@ -5,6 +5,21 @@ import languageIconSvgs from "../../../data/languageIcons.json";
 import en from "../../../locales/en-GB.json";
 import es from "../../../locales/es-MX.json";
 
+/** Brand colour used to tint each language badge. */
+const LANGUAGE_COLORS: Record<string, string> = {
+  Java: "#e76f00",
+  TypeScript: "#3178c6",
+  JavaScript: "#eab308",
+  Python: "#3b82c4",
+  HTML: "#e44d26",
+  CSS: "#2965f1",
+  Kotlin: "#8b5cf6",
+  C: "#7f8b99",
+  "C++": "#0284c7",
+  Shell: "#d9a400",
+  JSON: "#64748b",
+};
+
 interface ProjectCardProps {
   repo: GitHubRepository;
   className?: string;
@@ -23,8 +38,10 @@ export default function ProjectCard({
   const languageTooltipId = useId();
   // Inline SVG fetched once by scripts/fetch-icons.mjs — zero runtime requests
   // (previously Iconify's API called home with the visitor's IP on every list).
-  const iconSvg = repo.language
-    ? languageIconSvgs[repo.language as keyof typeof languageIconSvgs]
+  // GitHub says "C++"; the icon file uses "Cpp".
+  const iconKey = repo.language === "C++" ? "Cpp" : repo.language;
+  const iconSvg = iconKey
+    ? languageIconSvgs[iconKey as keyof typeof languageIconSvgs]
     : undefined;
 
   return (
@@ -91,7 +108,9 @@ export default function ProjectCard({
                   tabIndex={0}
                   aria-label={repo.language ?? ""}
                   aria-describedby={languageTooltipId}
-                  className="focus-ring inline-flex h-8 w-8 items-center justify-center border border-(--color-line) bg-slate-100 p-1.5 dark:border-(--color-dark-line) dark:bg-slate-200 [&>svg]:h-full [&>svg]:w-full"
+                  data-language={repo.language ?? undefined}
+                  style={{ "--lang": LANGUAGE_COLORS[repo.language ?? ""] ?? "#6366f1" } as React.CSSProperties}
+                  className="lang-badge focus-ring"
                   dangerouslySetInnerHTML={{ __html: iconSvg }}
                 />
               </span>

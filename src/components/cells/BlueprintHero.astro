@@ -35,9 +35,12 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
   >
     <div>
       <h1
-        class="font-display text-3xl font-semibold leading-tight tracking-tight text-balance text-(--color-ink) dark:text-(--color-dark-ink) sm:text-4xl lg:text-5xl"
+        class="font-display text-3xl font-semibold leading-tight tracking-tight text-balance text-(--color-ink) dark:text-(--color-dark-ink) sm:text-4xl"
       >
-        {subtitle}
+        {/* Keep "Full-Stack" from breaking at its hyphen */}
+        {subtitle.split(/(Full-Stack)/).map((part) =>
+          part === "Full-Stack" ? <span class="whitespace-nowrap">{part}</span> : part,
+        )}
       </h1>
       <p
         class="mt-4 max-w-prose font-ui text-sm leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted) sm:text-base"
@@ -145,7 +148,7 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
             text-anchor="middle"
             class="fill-(--color-muted) font-mono text-[9px] tracking-[0.16em] dark:fill-(--color-dark-muted)"
           >
-            SELECTED STACK
+            {i18n["home.hero.selected"]}
           </text>
           <text
             data-flow-active-stack
@@ -159,7 +162,7 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
         </svg>
 
         <div
-          class="min-w-0 border border-(--color-line) bg-(--color-sheet) p-4 dark:border-(--color-dark-line) dark:bg-(--color-dark-sheet)"
+          class="min-h-44 min-w-0 border border-(--color-line) bg-(--color-sheet) p-4 dark:border-(--color-dark-line) dark:bg-(--color-dark-sheet)"
         >
           <h2
             class="font-mono text-[10px] tracking-[0.16em] text-(--color-muted) uppercase dark:text-(--color-dark-muted)"
@@ -172,7 +175,7 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
             class="mt-3 space-y-2 break-all font-mono text-xs text-(--color-ink) dark:text-(--color-dark-ink)"
           >
             {
-              initialStack?.projectNames.map((name) => (
+              initialStack?.projectNames.slice(0, 4).map((name) => (
                 <li>{name}</li>
               )) ?? <li>{i18n["home.hero.noProjects"]}</li>
             }
@@ -227,7 +230,7 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
         <span
           class="mt-1 block font-display text-base font-medium text-(--color-ink) dark:text-(--color-dark-ink)"
         >
-          Cesar Castañeda López
+          Cesar Eduardo Castañeda López
         </span>
         <span
           class="mt-1 block font-mono text-[11px] leading-relaxed text-(--color-muted) dark:text-(--color-dark-muted)"
@@ -306,20 +309,33 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
     "(prefers-reduced-motion: reduce)",
   );
   let loopTimer = 0;
+  let onScreen = true;
 
   function displayStack(stack: PortfolioStack) {
     stackLabel.textContent = stack.label;
     projectList.replaceChildren(
-      ...stack.projectNames.map((name) => {
+      // At most four rows, so the hero never changes height while scrolling.
+      ...[
+        ...stack.projectNames.slice(0, 4),
+        ...(stack.projectNames.length > 4 ? [`+${stack.projectNames.length - 4}`] : []),
+      ].map((name) => {
         const project = document.createElement("li");
+        project.className = "truncate";
         project.textContent = name;
         return project;
       }),
     );
+    if (!motionPreference.matches) {
+      projectList.animate(
+        [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 400, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      );
+    }
   }
 
   function runLoop() {
-    if (availableStacks.length === 0 || motionPreference.matches) return;
+    window.clearTimeout(loopTimer);
+    if (availableStacks.length === 0 || motionPreference.matches || !onScreen) return;
 
     flow.dataset.motionActive = "true";
     const stack =
@@ -335,6 +351,15 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
     displayStack(initialStack);
     flow.dataset.activeStackId = initialStack.id;
   }
+
+  // The loop only runs while the hero is visible.
+  new IntersectionObserver(([entry]) => {
+    const visible = entry.isIntersecting;
+    if (visible === onScreen) return;
+    onScreen = visible;
+    if (visible) runLoop();
+    else window.clearTimeout(loopTimer);
+  }).observe(flow);
 
   if (!motionPreference.matches) runLoop();
 
@@ -412,7 +437,10 @@ const initialStack = stacks.find((stack) => stack.projectNames.length > 0);
     }
   }
 
-  [data-motion-active="true"] .stack-map {
-    display: none;
+  /* Decided by CSS so the map does not flash and collapse after load. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .stack-map {
+      display: none;
+    }
   }
 </style>

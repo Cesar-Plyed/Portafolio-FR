@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
+import en from "../../../locales/en-GB.json";
+import es from "../../../locales/es-MX.json";
 
 const THEME_CHANGE_EVENT = "theme-change";
 
 export const ThemeChangeButton = () => {
   const [isDark, setIsDark] = useState(false);
+  const [i18n, setI18n] = useState(en);
+
+  useEffect(() => {
+    if (document.documentElement.lang.startsWith("es")) setI18n(es);
+  }, []);
 
   useEffect(() => {
     try {
@@ -30,22 +37,27 @@ export const ThemeChangeButton = () => {
 
   const toggleTheme = () => {
     const next = !document.documentElement.classList.contains("dark");
-    if (next) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
+    const apply = () => {
+      document.documentElement.classList.toggle("dark", next);
+      window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Cross-fade where the browser supports view transitions.
+    if (!still && "startViewTransition" in document) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch (e) {
       // ignore
     }
-    setIsDark(next);
-    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
   return (
     <button
       type="button"
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Light mode" : "Dark mode"}
       className="group inline-flex items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-bg-muted) px-3 py-2 text-sm font-medium text-(--color-text-secondary) transition-all duration-300 hover:border-(--color-primary) hover:text-(--color-primary) active:scale-[0.97] dark:border-(--color-dark-border) dark:bg-(--color-dark-surface-elevated) dark:text-(--color-dark-text-secondary) dark:hover:border-(--color-dark-primary) dark:hover:text-(--color-dark-primary)"
       onClick={toggleTheme}
     >
@@ -55,7 +67,7 @@ export const ThemeChangeButton = () => {
       >
         {isDark ? <Sun size={16} /> : <Moon size={16} />}
       </span>
-      {isDark ? "Light" : "Dark"}
+      {isDark ? i18n["theme.light"] : i18n["theme.dark"]}
     </button>
   );
 };
